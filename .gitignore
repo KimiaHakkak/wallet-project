@@ -1,0 +1,16 @@
+# Python environments and generated files
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+*.log
