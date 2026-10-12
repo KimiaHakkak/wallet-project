@@ -14,3 +14,8 @@ __pycache__/
 node_modules/
 dist/
 *.log
+
+.django-secret
+
+test-results/
+playwright-report/
