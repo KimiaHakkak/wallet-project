@@ -62,7 +62,7 @@ def text_field(data, key, maximum, strip=True):
 
 
 def session_data(request):
-    return {"user": {"username": request.user.username} if request.user.is_authenticated else None,
+    return {"user": {"username": request.user.username, "is_staff": request.user.is_staff} if request.user.is_authenticated else None,
             "csrfToken": get_token(request), "demo": settings.DEMO_MODE}
 
 

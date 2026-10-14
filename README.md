@@ -5,7 +5,8 @@ A small working credit wallet using SQL Server, Django, and React/JavaScript.
 ## What works
 
 - Register and sign in with a hashed password and a cookie-based session.
-- New accounts receive **5,000,000 IRR of simulated credit**, with an audit record.
+- New accounts start with zero credit and request a total limit for administrator approval.
+- Administrators approve/reject requests, adjust limits with reasons, freeze/unfreeze wallets, and inspect audit history.
 - View available credit, outstanding debt, and searchable, paginated transaction history.
 - Make simulated purchases at three sample merchants.
 - Simulate repayments to restore credit. No bank account is charged.
@@ -14,7 +15,7 @@ A small working credit wallet using SQL Server, Django, and React/JavaScript.
 - Responsive screens with loading, empty, success, and error states.
 
 All amounts are whole **Iranian rials**, not toman. This is a local educational demo.
-Staff credit management, real payment gateways, and production deployment are later milestones.
+Real payment gateways and production deployment are later milestones.
 
 ## Start the app
 
@@ -54,10 +55,10 @@ cd ..\frontend
 npm ci
 ```
 
-The six application tables are **SQL-owned**. Their Django models use managed=False;
+The six original application tables are **SQL-owned**. Their Django models use managed=False;
 the initial wallets migration records model state and does not create, alter, or replace those tables.
-Normal migrate creates Django's framework/session tables. Do not use --fake-initial.
-Future financial schema changes require versioned SQL migrations and matching model updates.
+Normal migrate creates Django's framework/session tables and the two new workflow tables (credit_request and wallet_status_change). Do not use --fake-initial.
+Workflow migrations also install SQL Server checks, a unique pending-request index, and history-protection triggers.
 
 ## Configuration
 
@@ -71,9 +72,20 @@ DJANGO_DEBUG defaults to 1; WALLET_DEMO_MODE defaults to 1 and only works with D
 Turn demo mode off with WALLET_DEMO_MODE=0 to disable self-service demo registration and transactions.
 Environment variables are read from the process; .env files are not automatically loaded.
 
-The demo grants credit automatically at registration; this is explicitly not an administrator-approved real credit facility.
-The first version has no admin panel, permission-management UI, rate limiting, password recovery, or live payment processing.
-Before exposing it publicly, replace the demo grant/payment flows and add deployment hardening and abuse protection.
+Credit is now administrator-approved; existing wallet limits remain unchanged.
+The app still has no permission-management UI, rate limiting, password recovery, or live payment processing.
+
+## Enable administrator access
+
+Register your chosen account in the app, then run from the project folder:
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py promote_admin --username "YOUR_USERNAME"
+```
+
+Replace YOUR_USERNAME with that account's username, then refresh the browser and open Admin dashboard.
+Use a separate customer account to demonstrate requesting and approving credit.
+See [Credit workflow and backend explanation](docs/ADMIN_AND_CREDIT_WORKFLOW.md) for the new tables, API, business rules, and walkthrough.
 
 ## Verify
 
@@ -122,4 +134,7 @@ Browser checks use installed Microsoft Edge (headless) and run at desktop and mo
 - Search all transaction history by merchant, filter purchases/repayments/refunds, and navigate 20 entries per page. Demo merchants can also be searched by their Persian names.
 - Choose Refund purchase on a purchase to issue a full or partial simulated refund. The backend locks the wallet and validates ownership, remaining refundable amount, current debt, and request idempotency. Refunds cannot exceed outstanding debt in this demo; returning money after repayment is a future workflow.
 - Additional APIs: GET /api/transactions/?q=&type=&page=1 and POST /api/refunds/. Refund requests contain amount, original_transaction_id, and idempotency_key.
-- This update adds no SQL tables or schema changes.
+- The language/theme/refund features use the original tables; the later credit workflow adds two tables through Django migrations.
+## Learn the backend
+
+See [Understanding your backend: a guide for a JavaScript developer](docs/BACKEND_GUIDE_FOR_JS_DEVELOPERS.md) for Python basics, the file map, request walkthroughs, database rules, and practice exercises.

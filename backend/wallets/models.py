@@ -1,4 +1,4 @@
-"""Mappings for the six SQL-owned tables. Django does not recreate them."""
+"""Existing wallet tables are SQL-owned; workflow tables use Django migrations."""
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
@@ -95,3 +95,30 @@ class CreditLimitChange(models.Model):
     class Meta:
         db_table = "credit_limit_change"
         managed = False
+
+
+class CreditRequest(models.Model):
+    wallet = models.ForeignKey(Wallet, on_delete=models.PROTECT)
+    idempotency_key = SQLServerUUIDField(unique=True)
+    requested_limit = models.DecimalField(max_digits=19, decimal_places=2)
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=10, default="PENDING")
+    created_at = models.DateTimeField(default=timezone.now)
+    reviewed_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True)
+    reviewed_at = models.DateTimeField(null=True)
+    decision_reason = models.CharField(max_length=500, default="")
+
+    class Meta:
+        db_table = "credit_request"
+
+
+class WalletStatusChange(models.Model):
+    wallet = models.ForeignKey(Wallet, on_delete=models.PROTECT)
+    changed_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    old_status = models.CharField(max_length=10)
+    new_status = models.CharField(max_length=10)
+    reason = models.CharField(max_length=500)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = "wallet_status_change"

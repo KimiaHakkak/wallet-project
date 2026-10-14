@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db import connection, transaction
 from django.db.models import Sum, Case, When, F, DecimalField, Q
 from django.utils import timezone
-from .models import Wallet, Merchant, WalletTransaction, PaymentAttempt, CreditLimitChange
+from .models import Wallet, Merchant, WalletTransaction, PaymentAttempt
 
 
 class WalletError(Exception):
@@ -46,13 +46,7 @@ def lock_wallet(user):
 def create_demo_wallet(user):
     if not settings.DEMO_MODE:
         raise WalletError("Demo registration is disabled.", 403)
-    wallet = Wallet.objects.create(user=user, credit_limit=0)
-    # Explicit demo-only self-service grant, recorded separately from spending.
-    CreditLimitChange.objects.create(wallet=wallet, changed_by=user, old_limit=0,
-        new_limit=settings.DEMO_CREDIT_LIMIT, reason="University demo: automatic initial credit grant")
-    wallet.credit_limit = settings.DEMO_CREDIT_LIMIT
-    wallet.save(update_fields=["credit_limit"])
-    return wallet
+    return Wallet.objects.create(user=user, credit_limit=0)
 
 
 @transaction.atomic

@@ -1,7 +1,13 @@
 from django.urls import path
-from . import views
+from . import views, credit_views
 
 urlpatterns = [
+    path("credit-requests/", credit_views.requests),
+    path("admin/credit-requests/", credit_views.admin_requests),
+    path("admin/credit-requests/<int:request_id>/review/", credit_views.review),
+    path("admin/wallets/", credit_views.admin_wallets),
+    path("admin/wallets/<int:wallet_id>/edit/", credit_views.edit),
+    path("admin/wallets/<int:wallet_id>/audit/", credit_views.audit),
     path("session/", views.session),
     path("register/", views.register),
     path("login/", views.sign_in),

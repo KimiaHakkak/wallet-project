@@ -78,7 +78,10 @@ test('retry after ambiguous network response reuses the request key', async ({ p
   expect(calls).toBe(2)
 })
 
-test.beforeEach(async ({ page }) => { await page.emulateMedia({ colorScheme: 'light' }) })
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.route('**/api/credit-requests/**', route => route.fulfill({ json: { items: [], page: 1, pages: 1, total: 0 } }))
+})
 
 async function mockHistory(page, data) {
   await page.route('**/api/transactions/**', route => {

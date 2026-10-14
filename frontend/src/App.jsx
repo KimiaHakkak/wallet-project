@@ -4,10 +4,11 @@ import { normalizeDigits, useLocale } from './locale'
 import { Preferences } from './Preferences'
 import Help from './Help'
 import History from './History'
+import { CreditRequests, AdminDashboard } from './Credit'
 import './App.css'
 
 function Auth({ onLogin }) {
-  const { t, money, errorText } = useLocale()
+  const { t, errorText } = useLocale()
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -22,11 +23,11 @@ function Auth({ onLogin }) {
   return <main className="auth-layout">
     <section className="welcome"><span className="eyebrow">{t('YOUR EVERYDAY CREDIT, SIMPLIFIED')}</span>
       <h1>{t('A little room to do more.')}</h1><p>{t('Know what you can spend, keep track of your purchases, and repay at your own pace.')}</p>
-      <div className="preview-card"><span>{t('YOUR DEMO CREDIT LIMIT')}</span><strong>{money(5000000)} <small>{t('IRR')}</small></strong><div className="card-rule" /><span>{t('ONE WALLET. A CLEARER PICTURE.')}</span></div>
+      <div className="preview-card"><span>{t('CREDIT STARTS WITH A REQUEST')}</span><strong>{t('Request → Review → Spend')}</strong><div className="card-rule" /><span>{t('ONE WALLET. A CLEARER PICTURE.')}</span></div>
       <p className="disclaimer">{t('University demo · All purchases and repayments are simulated.')}</p>
     </section>
     <section className="panel auth-panel"><span className="eyebrow">{t('LET’S GET STARTED')}</span><h2>{t(register ? 'Create your wallet' : 'Welcome back')}</h2>
-      <p className="muted">{t(register ? 'Your demo credit will be ready as soon as you sign up.' : 'Sign in to see your credit and recent activity.')}</p>
+      <p className="muted">{t(register ? 'Create your account, then request a credit limit for administrator approval.' : 'Sign in to see your credit and recent activity.')}</p>
       <form onSubmit={submit}>
         <label>{t('Username')}<input name="username" autoComplete="username" maxLength={150} required disabled={busy} /></label>
         {register && <label>{t('Email')}<input dir="ltr" name="email" type="email" autoComplete="email" maxLength={254} required disabled={busy} /></label>}
@@ -93,7 +94,7 @@ function Wallet({ user, onLogout }) {
   }
   if (!data) return <main className="page"><div className="panel loading" role="status">{loadError ? errorText(loadError) : t('Loading your wallet…')}{loadError && <button onClick={load}>{t('Try again')}</button>}</div></main>
   const { wallet, merchants } = data
-  const usage = Math.min(100, Math.max(0, Number(wallet.outstanding_debt) / Number(wallet.credit_limit || 1) * 100))
+  const usage = Math.min(100, Math.max(0, Number(wallet.outstanding_debt) / (Number(wallet.credit_limit) || 1) * 100))
   const disabled = busy || wallet.status === 'CLOSED' || (mode === 'purchase' ? wallet.status !== 'ACTIVE' || !merchants.length : Number(wallet.outstanding_debt) <= 0)
   return <main className="page">
     <div className="page-heading"><div><span className="eyebrow">{t('YOUR WALLET AT A GLANCE')}</span><h1>{t('Hello')}, <bdi>{user.username}</bdi><span className="accent">.</span></h1><p className="muted">{t('A clear view of what’s available and what’s next.')}</p></div><span className="status"><i />{t(wallet.status)}</span></div>
@@ -101,8 +102,9 @@ function Wallet({ user, onLogout }) {
     <section className="summary-grid" aria-label={t('Wallet balances')}>
       <div className="credit-card"><span className="card-caption">{t('Available to spend')}</span><div className="big-number">{money(wallet.available_credit)} <small>{t('IRR')}</small></div><div className="usage-track"><div style={{ width: usage + '%' }} /></div><div className="card-foot"><span>{money(Math.round(usage))}% {t('of credit used')}</span><span>{t('Demo wallet')}</span></div></div>
       <div className="panel metric"><span className="metric-icon" aria-hidden="true">↗</span><span className="muted">{t('Outstanding debt')}</span><strong>{money(wallet.outstanding_debt)} <small>{t('IRR')}</small></strong><span className="hint">{t('Repay to restore your available credit')}</span></div>
-      <div className="panel metric"><span className="metric-icon pale" aria-hidden="true">◇</span><span className="muted">{t('Total credit limit')}</span><strong>{money(wallet.credit_limit)} <small>{t('IRR')}</small></strong><span className="hint">{t('Your university demo allowance')}</span></div>
+      <div className="panel metric"><span className="metric-icon pale" aria-hidden="true">◇</span><span className="muted">{t('Total credit limit')}</span><strong>{money(wallet.credit_limit)} <small>{t('IRR')}</small></strong><span className="hint">{t('Your approved spending limit')}</span></div>
     </section>
+    <CreditRequests wallet={wallet} onChanged={load} />
     <div className="content-grid">
       <section className="panel actions"><span className="eyebrow">{t('MAKE A MOVE')}</span><h2>{t('Use your wallet')}</h2>
         <div className="tabs"><button aria-pressed={mode === 'purchase'} disabled={busy} className={mode === 'purchase' ? 'selected' : ''} onClick={() => { setMode('purchase'); setFeedback(null) }}>{t('Purchase')}</button><button aria-pressed={mode === 'repay'} disabled={busy} className={mode === 'repay' ? 'selected' : ''} onClick={() => { setMode('repay'); setFeedback(null) }}>{t('Repay')}</button></div>
@@ -127,6 +129,7 @@ function Application() {
   const [error, setError] = useState('')
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [help, setHelp] = useState(false)
+  const [admin, setAdmin] = useState(false)
   const initialize = useCallback(async () => {
     try { setSession(await api('session')); setError('') } catch (err) { setError(err.message) }
   }, [])
@@ -150,9 +153,10 @@ function Application() {
       {session?.user && <button className="signout" onClick={signOut} disabled={logoutBusy}>{t(logoutBusy ? 'Signing out…' : 'Sign out')}</button>}
     </div>
   </header>
+    {session?.user?.is_staff && <nav className="workspace-nav" aria-label={t('Admin dashboard')}><button className="secondary" aria-pressed={!admin} onClick={() => setAdmin(false)}>{t('My wallet')}</button><button className="secondary" aria-pressed={admin} onClick={() => setAdmin(true)}>{t('Admin dashboard')}</button></nav>}
     {help && <Help onClose={() => setHelp(false)} />}
     {error && <div className="global-error notice error" role="alert">{errorText(error)} <button onClick={initialize}>{t('Retry connection')}</button></div>}
-    {!session ? <main className="page"><p role="status">{t(error ? 'Start Django on port 8000, then retry.' : 'Connecting to your wallet…')}</p></main> : !session.demo ? <main className="page"><h1>{t('Demo is disabled')}</h1><p>{t('This first version requires local demo mode.')}</p></main> : session.user ? <Wallet key={session.user.username} user={session.user} onLogout={initialize} /> : <Auth onLogin={setSession} />}
+    {!session ? <main className="page"><p role="status">{t(error ? 'Start Django on port 8000, then retry.' : 'Connecting to your wallet…')}</p></main> : !session.demo ? <main className="page"><h1>{t('Demo is disabled')}</h1><p>{t('This first version requires local demo mode.')}</p></main> : session.user?.is_staff && admin ? <AdminDashboard /> : session.user ? <Wallet key={session.user.username} user={session.user} onLogout={initialize} /> : <Auth onLogin={setSession} />}
   </>
 }
 export default function App() { return <Preferences><Application /></Preferences> }

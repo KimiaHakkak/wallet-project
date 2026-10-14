@@ -13,7 +13,6 @@ if not SECRET_KEY:
     SECRET_KEY = secret_file.read_text().strip()
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 DEMO_MODE = DEBUG and os.getenv("WALLET_DEMO_MODE", "1") == "1"
-DEMO_CREDIT_LIMIT = 5000000
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "wallets",

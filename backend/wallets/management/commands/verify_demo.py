@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.test import Client, override_settings
-from wallets.models import User, Wallet, Merchant, WalletTransaction, CreditLimitChange, PaymentAttempt
+from wallets.models import User, Wallet, Merchant, WalletTransaction, CreditLimitChange, PaymentAttempt, CreditRequest, WalletStatusChange
 
 
 class Command(BaseCommand):
@@ -43,14 +43,46 @@ class Command(BaseCommand):
         suffix = uuid4().hex[:12]
         password = "Demo-Verification-7!" + uuid4().hex
         username = "verify_" + suffix
-        fields = {"username": username, "email": suffix + "@example.invalid", "password": password}
+        fields = {"username": username, "email": suffix + "@example.invalid", "password": password, "is_staff": True, "is_superuser": True}
         response = post("register", fields)
         self.verify_condition(response.status_code == 201, "Registration succeeds")
         user = User.objects.get(username=username)
         self.verify_condition(user.password != password and user.check_password(password), "Passwords are hashed")
         wallet = Wallet.objects.get(user=user)
-        self.verify_condition(wallet.credit_limit == 5000000, "Demo credit assigned")
-        self.verify_condition(CreditLimitChange.objects.filter(wallet=wallet, old_limit=0, new_limit=5000000).count() == 1, "Initial credit audited")
+        self.verify_condition(wallet.credit_limit == 0, "New accounts start with zero credit")
+        self.verify_condition(not user.is_staff, "Registration does not grant admin access")
+        self.verify_condition(not CreditLimitChange.objects.filter(wallet=wallet).exists(), "No automatic credit grant")
+        self.verify_condition(client.get("/api/admin/wallets/").status_code == 403, "Customer cannot list admin wallets")
+        self.verify_condition(client.get("/api/admin/credit-requests/").status_code == 403, "Customer cannot list other credit requests")
+        admin_user = User.objects.create_user("admin_" + suffix, "admin" + fields["email"], password, is_staff=True)
+        admin = Client(enforce_csrf_checks=True)
+        admin.force_login(admin_user)
+        admin.get("/api/session/")
+        self.verify_condition(admin.get("/api/session/").json()["user"]["is_staff"], "Session reports administrator role")
+        credit = {"requested_limit": "5000000", "reason": "University project", "idempotency_key": str(uuid4())}
+        response = post("credit-requests", credit)
+        self.verify_condition(response.status_code == 201, "Customer submits credit request")
+        request_id = response.json()["request"]["id"]
+        self.verify_condition(post("credit-requests", credit).status_code == 200, "Credit request retry is idempotent")
+        self.verify_condition(post("credit-requests", {**credit, "requested_limit": "6000000"}).status_code == 409, "Changed credit retry rejected")
+        self.verify_condition(post("credit-requests", {**credit, "idempotency_key": str(uuid4())}).status_code == 409, "Only one pending request")
+        review_path = "admin/credit-requests/" + request_id + "/review"
+        decision = {"decision": "APPROVED", "reason": "Approved for learning"}
+        self.verify_condition(post(review_path, decision).status_code == 403, "Customer cannot approve own request")
+        self.verify_condition(admin.post("/api/" + review_path + "/", json.dumps(decision), content_type="application/json").status_code == 403, "Admin mutations require CSRF")
+        self.verify_condition(post(review_path, {**decision, "reason": " "}, admin).status_code == 400, "Decision requires a nonblank reason")
+        self.verify_condition(post(review_path, decision, admin).status_code == 200, "Administrator approves request")
+        self.verify_condition(post(review_path, decision, admin).status_code == 200, "Approval retry does not regrant credit")
+        self.verify_condition(post(review_path, {**decision, "decision": "REJECTED"}, admin).status_code == 409, "Final decision cannot be changed")
+        wallet.refresh_from_db()
+        self.verify_condition(wallet.credit_limit == 5000000, "Approval sets total limit")
+        self.verify_condition(CreditLimitChange.objects.filter(wallet=wallet, changed_by=admin_user, old_limit=0, new_limit=5000000).count() == 1, "Approval produces one attributed audit record")
+        self.verify_condition(client.get("/api/credit-requests/").json()["items"][0]["status"] == "APPROVED", "Customer sees decision history")
+        response = post("credit-requests", {**credit, "requested_limit": "6000000", "idempotency_key": str(uuid4())})
+        reject_path = "admin/credit-requests/" + response.json()["request"]["id"] + "/review"
+        self.verify_condition(post(reject_path, {"decision": "REJECTED", "reason": "Not yet"}, admin).status_code == 200, "Administrator rejects a request")
+        wallet.refresh_from_db()
+        self.verify_condition(wallet.credit_limit == 5000000, "Rejection leaves limit unchanged")
         self.verify_condition(post("register", fields).status_code == 409, "Duplicate registration rejected")
         self.verify_condition(client.post("/api/purchases/", "[]", content_type="application/json",
                    HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value).status_code == 400, "Non-object JSON rejected")
@@ -75,7 +107,17 @@ class Command(BaseCommand):
         summary = client.get("/api/wallet/").json()
         self.verify_condition(Decimal(summary["wallet"]["outstanding_debt"]) == 500000 and
                    Decimal(summary["wallet"]["available_credit"]) == 4500000, "Repayment updates balances")
-        Wallet.objects.filter(pk=wallet.pk).update(status="FROZEN")
+        edit_path = "admin/wallets/" + str(wallet.pk) + "/edit"
+        self.verify_condition(post(edit_path, {"action": "limit", "credit_limit": "499999", "expected_limit": "5000000.00", "reason": "Test floor"}, admin).status_code == 400, "Limit cannot fall below debt")
+        self.verify_condition(post(edit_path, {"action": "limit", "credit_limit": "6000000", "expected_limit": "1", "reason": "Stale screen"}, admin).status_code == 409, "Stale limit edit rejected")
+        freeze = {"action": "status", "status": "FROZEN", "expected_status": "ACTIVE", "reason": "Account review"}
+        self.verify_condition(post(edit_path, freeze).status_code == 403, "Customer cannot freeze a wallet")
+        self.verify_condition(post(edit_path, freeze, admin).status_code == 200, "Admin freezes wallet")
+        self.verify_condition(WalletStatusChange.objects.filter(wallet=wallet, changed_by=admin_user).count() == 1, "Freeze is audited")
+        self.verify_condition(post(edit_path, freeze, admin).status_code == 409, "Stale status mutation rejected")
+        self.verify_condition(client.get("/api/admin/wallets/" + str(wallet.pk) + "/audit/").status_code == 403, "Customer cannot read admin audit")
+        self.verify_condition(admin.get("/api/admin/wallets/" + str(wallet.pk) + "/audit/?kind=status").json()["total"] == 1, "Admin can read status audit")
+
         self.verify_condition(post("purchases", {**purchase, "idempotency_key": str(uuid4())}).status_code == 409, "Frozen wallet cannot spend")
         self.verify_condition(post("repayments", {"amount": "500000", "idempotency_key": str(uuid4())}).status_code == 201, "Frozen wallet can repay")
         self.verify_condition(Decimal(client.get("/api/wallet/").json()["wallet"]["outstanding_debt"]) == 0, "Full repayment clears debt")
@@ -90,7 +132,11 @@ class Command(BaseCommand):
         self.verify_condition(post("login", {"username": username, "password": password}).status_code == 200, "Login restores session")
 
         # Refund and history checks use a fresh purchase after the earlier full repayment.
-        Wallet.objects.filter(pk=wallet.pk).update(status="ACTIVE")
+        self.verify_condition(post(edit_path, {"action": "status", "status": "ACTIVE", "expected_status": "FROZEN", "reason": "Review complete"}, admin).status_code == 200, "Admin unfreezes wallet")
+        self.verify_condition(post(edit_path, {"action": "limit", "credit_limit": "5500000", "expected_limit": "5000000.00", "reason": "Manual review"}, admin).status_code == 200, "Admin adjusts limit with reason")
+        self.verify_condition(admin.get("/api/admin/wallets/?q=" + username).json()["items"][0]["credit_limit"] == "5500000.00", "Admin search shows updated limit")
+        self.verify_condition(other.get("/api/credit-requests/").json()["total"] == 0, "Credit request history is private")
+
         response = post("purchases", {**purchase, "idempotency_key": str(uuid4()), "amount": "100000"})
         original_id = response.json()["transaction"]["id"]
         refund = {"original_transaction_id": original_id, "amount": "40000", "idempotency_key": str(uuid4())}
