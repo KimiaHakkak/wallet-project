@@ -1424,7 +1424,7 @@ These are current boundaries of the implementation, not missing Python knowledge
 - The React administrator dashboard approves/rejects requests, changes limits, and freezes/unfreezes wallets.
 - The dashboard checks is_staff on the server. Django's built-in admin/permissions framework is not configured.
 - Use `promote_admin --username YOUR_USERNAME` for an existing account; our custom manager does not provide a `createsuperuser` workflow.
-- There is no password-reset/email-verification flow or login rate limiting.
+- Password recovery uses a one-time email link. Email verification at registration and login rate limiting are still pending.
 - Raw SQL or privileged database access can bypass some application-level rules.
 - Some error handling is intentionally broad.
 - Reads currently use conservative wallet locking.
@@ -1463,7 +1463,7 @@ exact money handling, validation, atomic writes, request idempotency, and tests 
 3. Why does a repayment create two rows?
 4. Does an atomic transaction alone prevent overspending races?
 5. Why not delete the purchase when refunding it?
-6. Does changing `DEMO_CREDIT_LIMIT` update everyone's existing wallet?
+6. Does approving a 7,000,000-rial request add that amount to the old limit?
 7. Where does the frontend's Persian language preference live?
 
 **Answers:**
@@ -1473,7 +1473,7 @@ exact money handling, validation, atomic writes, request idempotency, and tests 
 3. One row records the simulated payment attempt; one records its financial effect.
 4. No. Our shared wallet-lock protocol provides the additional coordination.
 5. Keeping the purchase and a linked refund preserves the history.
-6. No. It changes the initial allowance used for future registrations.
+6. No. The request specifies the new total limit; approval replaces the old limit.
 7. In browser localStorage; the current backend does not store it.
 
 When you can follow the purchase view into its service and explain why the service locks,

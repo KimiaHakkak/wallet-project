@@ -98,6 +98,7 @@ class CreditLimitChange(models.Model):
 
 
 class CreditRequest(models.Model):
+    revision = models.IntegerField(default=0)
     wallet = models.ForeignKey(Wallet, on_delete=models.PROTECT)
     idempotency_key = SQLServerUUIDField(unique=True)
     requested_limit = models.DecimalField(max_digits=19, decimal_places=2)

@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('wallet-language-choice')) localStorage.setItem('wallet-language-choice', 'en')
+  })
+})
+
 const initial = () => ({
   wallet: { credit_limit: '5000000', outstanding_debt: '0', available_credit: '5000000', status: 'ACTIVE', currency: 'IRR' },
   merchants: [{ id: '1', name: 'Campus Bookshop' }],
@@ -17,6 +23,7 @@ test('registration form and server error are usable', async ({ page }) => {
   await page.getByLabel('Password', { exact: true }).fill('StrongPassword123!')
   await page.getByRole('button', { name: 'Create demo wallet' }).click()
   await expect(page.getByRole('alert')).toHaveText('Username already exists.')
+  await expect(page.locator('.snackbar')).toHaveCSS('position', 'fixed')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 })
 
@@ -43,7 +50,9 @@ test('purchase, repayment, and responsive history', async ({ page }, info) => {
   })
   await page.goto('/')
   await expect(page.getByText('A fresh start.')).toBeVisible()
-  await page.getByLabel('Amount in rials').fill('800000')
+  const price = page.getByLabel('Amount in rials')
+  await price.pressSequentially('8a0b0000')
+  await expect(price).toHaveValue('800,000')
   await page.getByRole('button', { name: 'Confirm purchase' }).click()
   await expect(page.getByText('Purchase recorded. Your wallet is up to date.')).toBeVisible()
   await expect(page.locator('.big-number')).toContainText('4,200,000')
@@ -161,7 +170,7 @@ test('search, type filter, partial refund and Persian dark dashboard', async ({ 
   await page.getByLabel('Transaction type').selectOption('REFUND')
   await expect(page.locator('.transaction')).toHaveCount(1)
   await page.getByLabel('Search merchant').fill('no matching store')
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.locator('.history-filters button')).toHaveCount(0)
   await expect(page.getByText('No matching transactions')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page.locator('.transaction')).toHaveCount(2)

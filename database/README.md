@@ -80,4 +80,4 @@ erDiagram
 
 ## Credit workflow extension
 
-After the initial SQL schema, run Django manage.py migrate. Migrations 0002 and 0003 add credit_request and wallet_status_change, foreign keys, validation checks, a single-pending-request filtered index, and history-protection triggers. These two tables are Django-managed; the original six remain SQL-owned. Existing credit limits are preserved. See ../docs/ADMIN_AND_CREDIT_WORKFLOW.md.
+After the initial SQL schema, run Django manage.py migrate. Migrations 0002 and 0003 add credit_request and wallet_status_change, foreign keys, validation checks, a filtered index for pending requests, and history-protection triggers. These two tables are Django-managed; the original six remain SQL-owned. Existing credit limits are preserved. See ../docs/ADMIN_AND_CREDIT_WORKFLOW.md.

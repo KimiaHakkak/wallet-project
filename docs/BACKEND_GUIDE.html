@@ -1,0 +1,1565 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inside your backend · Credit Wallet</title><style>
+:root{--bg:#f5f3ed;--paper:#fffefb;--ink:#1c3433;--muted:#61716d;--line:#d9dfd5;--green:#245c4c;--soft:#e9eee3;--accent:#dbea9d;--code:#172d2b;--code-text:#e9f2e9;--shadow:0 10px 30px #253b2810;color-scheme:light}
+[data-theme=dark]{--bg:#101c1b;--paper:#182724;--ink:#e4ece4;--muted:#adbbb1;--line:#3b5149;--green:#b9d793;--soft:#293d32;--accent:#cde794;--code:#0b1716;--code-text:#e3ede4;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI",system-ui,sans-serif}a{color:var(--green);text-underline-offset:4px}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--paper);color:var(--ink);min-width:0}h1,h2,h3{line-height:1.2;letter-spacing:-.035em}h1{font-size:clamp(50px,7vw,88px);margin:15px 0 24px;font-weight:650}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--green)}h2{font-size:30px;margin:14px 0 28px}h3{font-size:21px;margin-top:38px}h4{font-size:17px}p{margin:14px 0}li{margin:7px 0}small{color:var(--muted)}.topbar{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:17px 32px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:11px;letter-spacing:1.6px;font-weight:700;text-decoration:none}.mark{display:grid;place-items:center;background:#245c4c;color:#dbea9d;width:37px;height:37px;border-radius:11px;font-size:17px;letter-spacing:-1px}.tools{display:flex;gap:8px}.layout{display:grid;grid-template-columns:275px minmax(0,1fr);max-width:1480px;margin:auto}aside{position:sticky;top:78px;height:calc(100vh - 78px);overflow:auto;padding:32px 22px;border-right:1px solid var(--line)}nav>a{display:block;padding:8px 11px;border-radius:7px;text-decoration:none;font-size:12px;color:var(--muted);line-height:1.55;margin:3px 0}nav>a:hover,nav>a[aria-current=true]{background:var(--soft);color:var(--ink)}.eyebrow,.chapter-label{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--green)}.aside-note{font-size:11px;color:var(--muted);padding:20px 11px;border-top:1px solid var(--line)}.search-label{font-size:12px;display:block}#search{width:100%;font-size:12px;margin:7px 0}#search-status{font-size:11px;color:var(--muted);margin:0 0 8px}main{min-width:0;max-width:1040px;padding:50px 55px 30px}.lead{font-size:19px;max-width:680px;color:var(--muted)}.hero{padding:20px 0 35px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0}.chips span{border:1px solid var(--line);padding:4px 12px;border-radius:30px;font-size:11px}.reading-path{border-left:3px solid var(--green);padding:10px 22px;margin-top:30px;background:var(--soft);border-radius:0 12px 12px 0}.reading-path p{font-size:14px;margin:7px 0}.visual,.chapter{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:32px;margin:24px 0;box-shadow:var(--shadow);overflow-wrap:anywhere}.chapter{margin:38px 0}.chapter-label{color:var(--muted)}.chapter>p,.chapter>ul,.chapter>ol{max-width:78ch}.chapter h2{padding-bottom:23px;border-bottom:1px solid var(--line)}.chapter h3{padding-top:5px}pre{background:var(--code);color:var(--code-text);padding:22px;border-radius:11px;overflow:auto;font:13px/1.8 Consolas,"Courier New",monospace;tab-size:4;white-space:pre;position:relative}code{font-family:Consolas,"Courier New",monospace;font-size:.89em}p code,li code,td code{background:var(--soft);padding:2px 5px;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}pre code{font-size:inherit}.code-wrap{position:relative}.code-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 -15px;padding:7px 12px;background:var(--soft);border-radius:10px 10px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:1px}.code-head button{padding:3px 9px;font-size:10px}.table-scroll{overflow-x:auto;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:650}blockquote{margin:20px 0;border-left:3px solid var(--green);padding:5px 20px;background:var(--soft)}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:25px 0}.flow-card{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}.flow-card .number{font-family:Georgia,serif;font-size:30px;color:var(--green)}.flow-card b{display:block;margin:7px 0}.flow-card p{font-size:13px;color:var(--muted);margin-bottom:0}.flow-note{text-align:center;font-size:12px;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}.pair>div{min-width:0}.pair h3{margin:12px 0;font-size:16px}.pair pre{font-size:12px;padding:17px}.step-nav{display:flex;flex-wrap:wrap;gap:7px}.step-nav button{flex:1;min-width:75px}.step-nav button[aria-pressed=true]{background:var(--green);color:var(--paper)}.step-panel{padding:24px;margin-top:18px;background:var(--soft);border-radius:12px;min-height:210px}.step-panel h3{margin-top:0}.step-panel code{font-size:13px}.step-controls{display:flex;justify-content:space-between;margin-top:15px}.muted{color:var(--muted);font-size:14px}.formula{font-size:20px;padding:20px;background:var(--soft);border-radius:12px;text-align:center}.sim-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:20px 0}.sim-controls label{display:grid;gap:5px;font-size:12px;flex:1}.sim-controls input{width:100%}.balances{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.balances>div{background:var(--soft);padding:18px;border-radius:12px;min-width:0}.balances span{font-size:11px;display:block;color:var(--muted)}.balances strong{display:block;font-size:21px;margin-top:8px;font-variant-numeric:tabular-nums}.meter{height:9px;border-radius:20px;background:var(--line);margin-top:20px;overflow:hidden}.meter>div{background:var(--green);height:100%;width:0;transition:width .3s}.sim-message{font-size:13px;min-height:48px}.schema-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entity{border:1px solid var(--line);padding:15px;border-radius:10px;font-size:12px}.entity code{font-weight:bold;font-size:14px}.entity small{display:block;margin-top:6px}.entity.new{border-left:4px solid var(--green)}details{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:15px 19px}summary{cursor:pointer;font-weight:600;font-size:14px}details p{font-size:14px}.back-top{display:inline-block;margin-top:25px;font-size:12px}footer{font-size:11px;line-height:2;color:var(--muted);padding:30px 0}.skip{position:fixed;left:10px;top:-100px;z-index:100;background:var(--paper);padding:10px}.skip:focus{top:10px}#progress{position:fixed;top:0;left:0;height:3px;background:var(--green);z-index:20;width:0}[hidden]{display:none!important}.print-hint{font-size:12px;color:var(--muted)}
+@media(max-width:1100px){.layout{grid-template-columns:230px minmax(0,1fr)}main{padding:35px 25px}.visual,.chapter{padding:25px}.balances strong{font-size:17px}}
+@media(max-width:760px){.topbar{padding:12px 16px}.brand{font-size:9px;letter-spacing:.5px}.tools button{padding:6px 8px;font-size:11px}.layout{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}nav{max-height:240px;overflow:auto}.aside-note{display:none}main{padding:20px 16px}.hero{padding-top:10px}.visual,.chapter{padding:22px 18px}.flow,.pair{grid-template-columns:1fr}.flow-card{padding:15px}.flow-card .number{font-size:23px}.balances{grid-template-columns:1fr}.balances>div{display:flex;justify-content:space-between;align-items:center}.balances strong{margin:0}.schema-grid{grid-template-columns:1fr}h2{font-size:25px}.step-nav button{min-width:70px}.formula{font-size:16px}.sim-controls button{flex:1}.lead{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{html{scroll-behavior:auto}body{background:white;color:black;font-size:11pt}.topbar,aside,.tools,.step-nav,.step-controls,.sim-controls,.code-head button,.back-top,#progress,.skip{display:none!important}.layout{display:block}main{max-width:none;padding:0}.chapter,.visual{box-shadow:none;border:1px solid #bbb;break-inside:auto;margin:20px 0;padding:20px}h1{font-size:42pt}h2,h3{break-after:avoid}pre{white-space:pre-wrap;background:#f0f0f0;color:black;break-inside:avoid}.chapter[hidden]{display:block!important}a{color:black}.flow,.pair{grid-template-columns:1fr 1fr}.hero{break-after:page}.table-scroll{overflow:visible}}
+</style></head><body><a class="skip" href="#main">Skip to lesson</a><div id="progress" aria-hidden="true"></div><header class="topbar"><a href="#overview" class="brand"><span class="mark">cw</span> THE BACKEND FIELD GUIDE</a><div class="tools"><button id="theme" aria-label="Switch to dark theme">Dark theme</button><button id="print">Print / PDF</button></div></header><div class="layout"><aside><nav aria-label="Chapters"><p class="eyebrow">YOUR LEARNING MAP</p><label class="search-label" for="search">Find a topic</label><input id="search" type="search" placeholder="Try: models, CSRF, credit…"><p id="search-status" role="status"></p><a href="#overview">Start here · Visual overview</a><a href="#1-the-big-picture">1. The big picture</a><a href="#2-a-map-of-the-files">2. A map of the files</a><a href="#3-the-python-you-need-first">3. The Python you need first</a><a href="#4-django-models-and-sql-server">4. Django models and SQL Server</a><a href="#5-urls-views-middleware-and-decorators">5. URLs, views, middleware, and decorators</a><a href="#6-follow-one-purchase-from-beginning-to-end">6. Follow one purchase from beginning to end</a><a href="#7-registration-login-sessions-and-csrf">7. Registration, login, sessions, and CSRF</a><a href="#8-credit-repayments-and-refunds">8. Credit, repayments, and refunds</a><a href="#9-transactions-locking-and-duplicate-requests">9. Transactions, locking, and duplicate requests</a><a href="#10-history-searching-and-pagination">10. History, searching, and pagination</a><a href="#11-configuration-and-the-database-connection">11. Configuration and the database connection</a><a href="#12-migrations-the-important-exception-in-this-project">12. Migrations: the important exception in this project</a><a href="#13-commands-and-verification">13. Commands and verification</a><a href="#14-where-to-make-future-changes">14. Where to make future changes</a><a href="#15-a-small-learning-plan">15. A small learning plan</a><a href="#16-what-is-still-a-demo">16. What is still a demo</a><a href="#17-glossary-and-self-check">17. Glossary and self-check</a><a href="#18-administrator-and-credit-request-milestone">18. Administrator and credit-request milestone</a></nav><p class="aside-note">Python + Django + SQL Server<br>Written for a JavaScript developer.<br>Works offline. No servers needed.</p></aside><main id="main"><section id="overview" class="hero"><p class="eyebrow">CREDIT WALLET / LEARN THE CODE YOU BUILT</p><h1>Inside your<br><em>backend.</em></h1><p class="lead">You already speak JavaScript. Let’s use that knowledge to understand Python, Django, and the rules that keep your wallet consistent.</p><div class="chips"><span>18 chapters</span><span>Real project examples</span><span>Interactive walkthroughs</span></div><div class="reading-path"><b>A good first route</b><p>Start with the visuals below → read chapters 1–5 → follow the purchase in chapter 6 → explore the admin workflow in chapter 18.</p></div></section>
+<section class="visual" aria-labelledby="architecture-title"><p class="eyebrow">01 / THE BIG PICTURE</p><h2 id="architecture-title">Three layers. Three jobs.</h2><div class="flow">
+<div class="flow-card"><span class="number">01</span><b>React · the interface</b><code>frontend/src/App.jsx</code><p>Collects an amount and merchant. Sends JSON to Django and displays the response.</p></div>
+<div class="flow-card"><span class="number">02</span><b>Django · the rules</b><code>views.py → services.py</code><p>Checks your session, validates input, locks the wallet, and decides whether the operation is allowed.</p></div>
+<div class="flow-card"><span class="number">03</span><b>SQL Server · the record</b><code>CreditWallet database</code><p>Stores accounts, wallets, requests, and transactions. Constraints protect the stored data.</p></div>
+</div><p class="flow-note">Request: React → Vite’s /api proxy → Django → SQL Server<br>Response: SQL result → Django JSON → React’s updated screen</p><p class="reading-path"><strong>The key idea:</strong> React asks. Django decides. SQL Server remembers.</p></section>
+<section class="visual" aria-labelledby="compare-title"><p class="eyebrow">02 / USE WHAT YOU ALREADY KNOW</p><h2 id="compare-title">Same idea, different syntax.</h2><p class="muted">These small examples teach syntax. The actual money code uses Python Decimal and additional validation.</p><div class="pair"><div><h3>JavaScript</h3><pre><code class="language-javascript">function availableCredit(limit, debt) {
+  if (debt &gt; limit) {
+    throw new Error("Over limit");
+  }
+  return limit - debt;
+}
+
+const wallet = { status: "ACTIVE" };
+const active = wallet.status === "ACTIVE";</code></pre></div><div><h3>Python</h3><pre><code class="language-python">def available_credit(limit, debt):
+    if debt &gt; limit:
+        raise ValueError("Over limit")
+    return limit - debt
+
+
+wallet = {"status": "ACTIVE"}
+active = wallet["status"] == "ACTIVE"</code></pre></div></div><div class="chips"><span>function → def</span><span>{ blocks } → indentation</span><span>throw → raise</span><span>true / null → True / None</span></div><p class="muted">A Python dictionary uses brackets for keys. A Django model instance is an object, so you will also see <code>wallet.status</code> in the backend.</p></section>
+<section class="visual" aria-labelledby="walk-title"><p class="eyebrow">03 / FOLLOW A REAL REQUEST</p><h2 id="walk-title">What happens when you buy?</h2><p class="muted">Assume an active wallet with an approved 5,000,000-rial limit and zero debt. Click each stage to follow an 800,000-rial purchase.</p><div id="step-nav" class="step-nav" role="group" aria-label="Purchase stages"></div><div class="step-panel" id="step-panel" aria-live="polite"></div><div class="step-controls"><button id="step-prev">← Previous stage</button><button id="step-next">Next stage →</button></div><noscript><p>JavaScript is disabled. Read chapter 6 below for the complete purchase walkthrough.</p></noscript></section>
+<section class="visual" aria-labelledby="sim-title"><p class="eyebrow">04 / MAKE THE NUMBERS CLICK</p><h2 id="sim-title">Try the credit cycle.</h2><p class="muted">This local example starts after an administrator approves a 5,000,000-rial limit. It never calls your backend.</p><div class="formula">Available credit = approved limit − outstanding debt</div><div class="balances" style="margin-top:20px"><div><span>APPROVED LIMIT · IRR</span><strong id="sim-limit">5,000,000</strong></div><div><span>OUTSTANDING DEBT · IRR</span><strong id="sim-debt">0</strong></div><div><span>AVAILABLE CREDIT · IRR</span><strong id="sim-available">5,000,000</strong></div></div><div class="meter" aria-hidden="true"><div id="sim-meter"></div></div><div class="sim-controls"><label for="sim-amount">Amount in whole rials<input id="sim-amount" value="800000" inputmode="numeric" maxlength="17"></label><button id="sim-buy">Purchase</button><button id="sim-repay">Repay</button><button id="sim-reset">Reset example</button></div><p id="sim-message" class="sim-message" role="status">Try purchasing 800,000 rials, then repaying 300,000.</p><details><summary>Where does a refund fit?</summary><p>A refund also reduces debt. Our backend checks that it belongs to your purchase, does not exceed the unrefunded amount, and does not exceed your current debt. It inserts a linked REFUND row; it does not delete the purchase. Read chapter 8 for the full explanation.</p></details></section>
+<section class="visual" aria-labelledby="db-title"><p class="eyebrow">05 / A MAP OF THE DATA</p><h2 id="db-title">Eight tables, connected by IDs.</h2><p class="muted">PK = primary key: this row’s identity. FK = foreign key: a reference to another table. Every table below has its own <code>id</code> primary key.</p><div class="schema-grid">
+<div class="entity"><code>app_user</code><small>Account, password hash, staff flag.</small><p>One user → one wallet in the app.<br>Reviewers and audit actors also point here.</p></div>
+<div class="entity"><code>wallet</code><small>FK user_id → app_user · unique</small><p>Approved limit, currency, status.<br>One wallet → many transactions and requests.</p></div>
+<div class="entity"><code>merchant</code><small>Merchant directory.</small><p>One merchant → many purchase/refund rows.</p></div>
+<div class="entity"><code>wallet_transaction</code><small>FK wallet_id, merchant_id, payment_attempt_id</small><p>PURCHASE / REPAYMENT / REFUND.<br>original_transaction_id → original purchase.</p></div>
+<div class="entity"><code>payment_attempt</code><small>FK wallet_id → wallet</small><p>Records the simulated payment. A successful repayment also gets a transaction row.</p></div>
+<div class="entity"><code>credit_limit_change</code><small>FK wallet_id → wallet · changed_by_id → app_user</small><p>Immutable history of old/new limits, actor, time, and reason.</p></div>
+<div class="entity new"><code>credit_request</code><small>New · Django-managed</small><p>FK wallet_id → wallet · reviewed_by_id → app_user.<br>PENDING → APPROVED or REJECTED.</p></div>
+<div class="entity new"><code>wallet_status_change</code><small>New · Django-managed</small><p>FK wallet_id → wallet · changed_by_id → app_user.<br>Immutable freeze/unfreeze history.</p></div></div><p class="muted">The original six tables were created with SQL scripts and use <code>managed=False</code>. Django migrations create the two newer workflow tables. “Unmanaged” affects schema creation, not normal reads and writes.</p></section>
+<section class="visual" aria-labelledby="approve-title"><p class="eyebrow">06 / THE NEW CREDIT WORKFLOW</p><h2 id="approve-title">Request first. Spend after approval.</h2><div class="flow"><div class="flow-card"><span class="number">01</span><b>Customer requests</b><p>A new account starts with zero credit. The customer requests a desired <strong>total limit</strong> and gives a reason.</p></div><div class="flow-card"><span class="number">02</span><b>Administrator reviews</b><p>The server checks <code>is_staff</code>. Approval updates the limit and audit history together. Rejection leaves the limit unchanged.</p></div><div class="flow-card"><span class="number">03</span><b>Customer sees the result</b><p>Refresh shows the decision. An approved, active wallet can spend within its available credit.</p></div></div><details><summary>What if two people act at the same time?</summary><p>Spending and credit changes acquire the same wallet lock before checking balances. Each change runs in one atomic transaction. A second operation must wait, then check the updated state. These are complementary protections: atomicity prevents partial writes, while the shared lock coordinates concurrent operations.</p></details><details><summary>What if the browser sends the same purchase twice?</summary><p>It reuses an idempotency key. The backend returns the existing transaction for the same key and matching payload. A different payload with that key is rejected. One intended purchase produces one ledger entry.</p></details><details><summary>Can a customer become an admin by changing the page?</summary><p>No. Hiding a button is only interface behavior. Administrative services check the authenticated user’s staff flag on the server. Your local <code>promote_admin</code> command grants that flag to an account you choose.</p></details><a href="#18-administrator-and-credit-request-milestone">Read the full admin walkthrough →</a></section>
+<section class="visual" aria-labelledby="quiz-title"><p class="eyebrow">07 / CHECK YOUR UNDERSTANDING</p><h2 id="quiz-title">Pause before opening the answers.</h2><details><summary>Which layer decides whether a purchase is allowed?</summary><p>Django’s service layer checks the authenticated user’s wallet, status, merchant, amount, and available credit. SQL Server adds constraints, but React’s validation is not the authority.</p></details><details><summary>Does raising the limit create deposited cash?</summary><p>No. A credit limit is permission to incur debt up to a ceiling. Approval changes the limit; spending creates debt; repayment reduces that debt.</p></details><details><summary>Why not use a Python float for money?</summary><p>Binary floating point cannot represent many decimal values exactly. This backend uses Decimal, whole-rial input strings, and SQL decimal columns to preserve monetary values.</p></details><details><summary>Where should I add a new business rule?</summary><p>Usually in the service function, with an appropriate backend test. A view parses requests and sends responses; a model describes data; the service decides the operation’s rules.</p></details></section>
+<div id="chapters"><section class="chapter" id="1-the-big-picture" data-search="1. the big picture"><div class="chapter-label">CHAPTER 01</div><h2>1. The big picture</h2><p>The frontend displays the interface. The backend decides what the user is allowed to do.
+SQL Server stores the results.</p>
+<p>When you click <strong>Confirm purchase</strong>, React does not directly update a SQL table.
+It sends an HTTP request to Django. Django validates the request, checks your identity
+and credit, and records the purchase in SQL Server. It then returns JSON.</p>
+<pre><code class="language-text">React interface
+    |
+    | HTTP request containing JSON
+    v
+Vite development proxy (/api)
+    |
+    v
+Django middleware → URL routing → view → service
+                                         |
+                                         v
+                              Django ORM / parameterized SQL
+                                         |
+                                         v
+                         mssql-django → pyodbc → ODBC driver
+                                         |
+                                         v
+                                     SQL Server
+                                         |
+                       JSON response ← result
+                                         |
+                                         v
+                           React updates the interface
+</code></pre>
+<p><strong>HTTP</strong> is the request/response protocol. <strong>JSON</strong> is the format of the data we exchange.
+An <strong>API endpoint</strong> is an address such as <code>/api/purchases/</code> that accepts a particular kind of request.</p>
+<p>Our frontend normally runs at <code>http://127.0.0.1:5173</code>.
+Django normally runs at <code>http://127.0.0.1:8000</code>.</p>
+<p>Vite forwards requests beginning with <code>/api</code> to Django.
+From the browser&#39;s perspective, the interface and API use the same origin.
+That makes development simpler for cookies and CSRF protection.</p>
+<p>If you have used Express, these responsibilities may look familiar:</p>
+<table>
+<thead>
+<tr>
+<th>In an Express-style application</th>
+<th>In this Django application</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Router configuration</td>
+<td><code>urls.py</code></td>
+</tr>
+<tr>
+<td>Controller/request handler</td>
+<td>A function in <code>views.py</code></td>
+</tr>
+<tr>
+<td>Business-logic helper</td>
+<td>A function in <code>services.py</code></td>
+</tr>
+<tr>
+<td>Database model/query library</td>
+<td>Django models and ORM</td>
+</tr>
+<tr>
+<td>Request middleware</td>
+<td>Django <code>MIDDLEWARE</code></td>
+</tr>
+<tr>
+<td><code>res.json(...)</code></td>
+<td><code>JsonResponse(...)</code></td>
+</tr>
+<tr>
+<td><code>req.body</code> after JSON parsing</td>
+<td>Our <code>body(request)</code> helper</td>
+</tr>
+<tr>
+<td><code>req.query</code></td>
+<td><code>request.GET</code></td>
+</tr>
+</tbody></table>
+<p>Knowing JavaScript does not require knowing Express; the table is only a comparison.</p>
+<p>We use <strong>ordinary Django JSON views</strong>. We have not installed Django REST Framework.
+The word “view” here means a backend request handler, not a React component.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="2-a-map-of-the-files" data-search="2. a map of the files"><div class="chapter-label">CHAPTER 02</div><h2>2. A map of the files</h2><pre><code class="language-text">backend/
+├── .venv/                         Installed Python environment and packages
+├── .django-secret                 Local secret; ignored by Git
+├── requirements.txt              Direct Python dependencies
+├── manage.py                     Django command-line entry point
+├── config/
+│   ├── __init__.py               Marks a Python package
+│   ├── settings.py               App configuration and SQL Server connection
+│   ├── urls.py                   Root URL routes
+│   ├── wsgi.py                   Server entry point for WSGI
+│   └── asgi.py                   Server entry point for ASGI
+└── wallets/
+    ├── __init__.py
+    ├── apps.py                   Registers this Django app
+    ├── models.py                 Six existing table mappings plus two workflow models
+    ├── fields.py                 SQL Server UUID compatibility
+    ├── urls.py                   Wallet API routes
+    ├── views.py                  HTTP parsing, authentication, responses
+    ├── services.py               Credit and transaction rules
+    ├── migrations/
+    │   ├── __init__.py
+    │   └── 0001_initial.py       Initial model-state record
+    └── management/
+        ├── __init__.py
+        └── commands/
+            ├── __init__.py
+            ├── seed_demo.py     Create sample merchants
+            └── verify_demo.py   Integration checks with rollback
+</code></pre>
+<p><strong>Project versus app:</strong> <code>config</code> holds configuration for the entire Django project.
+<code>wallets</code> is a Django “app”: a Python package containing one area of functionality.
+A Django project can contain several apps; ours currently has one custom app.</p>
+<p><strong>Files you should read first:</strong></p>
+<ol>
+<li><a href="../backend/wallets/urls.py">Wallet routes</a></li>
+<li><a href="../backend/wallets/views.py">Request handlers</a></li>
+<li><a href="../backend/wallets/services.py">Business rules</a></li>
+<li><a href="../backend/wallets/models.py">Database mappings</a></li>
+</ol>
+<p>The original table definitions, constraints, and triggers live in
+<a href="../database/001_initial_schema.sql">the SQL schema script</a>.</p>
+<p>Do not edit code inside <code>.venv</code>: it belongs to installed dependencies.
+The <code>__pycache__</code> directories Python creates are generated caches, not application source.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="3-the-python-you-need-first" data-search="3. the python you need first"><div class="chapter-label">CHAPTER 03</div><h2>3. The Python you need first</h2><p>The examples in this section teach syntax. They are not additional files you need to create.</p>
+<h3>Variables and basic values</h3>
+<p>JavaScript:</p>
+<pre><code class="language-javascript">const username = &quot;Kimia&quot;;
+let amount = 800000;
+const active = true;
+const merchant = null;
+</code></pre>
+<p>Python:</p>
+<pre><code class="language-python">username = &quot;Kimia&quot;
+amount = 800000
+active = True
+merchant = None
+</code></pre>
+<p>Python uses <code>True</code>, <code>False</code>, and <code>None</code>.
+There is no <code>let</code> or <code>const</code> declaration. Names can be reassigned.</p>
+<p><code>#</code> begins a comment:</p>
+<pre><code class="language-python"># This line explains the code.
+amount = 800000
+</code></pre>
+<p>Triple-quoted strings often document modules, classes, or functions:</p>
+<pre><code class="language-python">&quot;&quot;&quot;Financial writes use one SQL transaction and the same per-wallet lock.&quot;&quot;&quot;
+</code></pre>
+<p>That string at the top of <code>services.py</code> is a <strong>docstring</strong>.</p>
+<h3>Indentation replaces braces</h3>
+<p>JavaScript:</p>
+<pre><code class="language-javascript">if (amount &lt;= 0) {
+  throw new Error(&quot;Amount must be greater than zero.&quot;);
+}
+</code></pre>
+<p>Python:</p>
+<pre><code class="language-python">if amount &lt;= 0:
+    raise ValueError(&quot;Amount must be greater than zero.&quot;)
+</code></pre>
+<p>The colon starts the block. The four-space indentation puts the next line inside it.
+Indentation is part of Python&#39;s syntax.</p>
+<pre><code class="language-python">if amount &gt; 0:
+    print(&quot;Positive&quot;)
+else:
+    print(&quot;Not positive&quot;)
+</code></pre>
+<p>Python uses <code>elif</code> for JavaScript&#39;s <code>else if</code>.</p>
+<h3>Functions and keyword arguments</h3>
+<p>JavaScript:</p>
+<pre><code class="language-javascript">function availableCredit(limit, debt) {
+  return limit - debt;
+}
+</code></pre>
+<p>Python:</p>
+<pre><code class="language-python">def available_credit(limit, debt):
+    return limit - debt
+</code></pre>
+<p><code>def</code> means “define a function.”</p>
+<p>Python code generally uses <code>snake_case</code>, while JavaScript often uses <code>camelCase</code>.</p>
+<p>In our backend:</p>
+<pre><code class="language-python">WalletTransaction.objects.create(
+    wallet=wallet,
+    type=&quot;PURCHASE&quot;,
+    amount=amount,
+)
+</code></pre>
+<p>These are <strong>keyword arguments</strong>: the names say which parameter receives each value.
+They are not assignment statements changing local variables.</p>
+<p>A rough JavaScript analogy is passing an options object:</p>
+<pre><code class="language-javascript">createTransaction({ wallet, type: &quot;PURCHASE&quot;, amount });
+</code></pre>
+<p>Python keyword arguments and JavaScript objects are different language features,
+but they serve a similar readability purpose here.</p>
+<h3>Dictionaries, lists, and missing values</h3>
+<p>Python dictionaries resemble JavaScript objects used as key/value maps.</p>
+<pre><code class="language-python">payload = {&quot;amount&quot;: &quot;800000&quot;, &quot;merchant_id&quot;: &quot;1&quot;}
+
+payload[&quot;amount&quot;]       # &quot;800000&quot;
+payload.get(&quot;amount&quot;)  # &quot;800000&quot;
+payload.get(&quot;missing&quot;) # None
+</code></pre>
+<p>Using <code>payload[&quot;missing&quot;]</code> would raise <code>KeyError</code>.
+Using <code>.get(&quot;missing&quot;)</code> returns <code>None</code>, or a default you supply:</p>
+<pre><code class="language-python">page = payload.get(&quot;page&quot;, &quot;1&quot;)
+</code></pre>
+<p>A Python dictionary does <strong>not</strong> let you read these keys as <code>payload.amount</code>.
+A Django model instance, however, does use attributes such as <code>wallet.credit_limit</code>.</p>
+<p>Lists resemble JavaScript arrays:</p>
+<pre><code class="language-python">types = [&quot;PURCHASE&quot;, &quot;REPAYMENT&quot;, &quot;REFUND&quot;]
+first_type = types[0]
+first_two = types[:2]
+</code></pre>
+<p>Slices exclude their end index. <code>items[20:40]</code> selects positions 20 through 39.</p>
+<h3>Conditions and operators</h3>
+<table>
+<thead>
+<tr>
+<th>JavaScript</th>
+<th>Python</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&amp;&amp;</code></td>
+<td><code>and</code></td>
+<td>Both conditions</td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td><code>or</code></td>
+<td>Either condition</td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td><code>not</code></td>
+<td>Negation</td>
+</tr>
+<tr>
+<td><code>===</code></td>
+<td>Usually <code>==</code></td>
+<td>Value comparison; semantics are not identical</td>
+</tr>
+<tr>
+<td><code>value === null</code></td>
+<td><code>value is None</code></td>
+<td>No value</td>
+</tr>
+<tr>
+<td><code>array.includes(x)</code></td>
+<td><code>x in items</code></td>
+<td>Membership</td>
+</tr>
+<tr>
+<td><code>condition ? a : b</code></td>
+<td><code>a if condition else b</code></td>
+<td>Conditional expression</td>
+</tr>
+</tbody></table>
+<p>Do not replace Python <code>==</code> with <code>is</code>: <code>is</code> checks object identity.</p>
+<p>An important difference: empty Python lists and dictionaries are false in conditions.
+Empty JavaScript arrays and objects are truthy.</p>
+<p>Our code uses:</p>
+<pre><code class="language-python">total or Decimal(0)
+</code></pre>
+<p>If <code>total</code> is <code>None</code> or zero, the expression gives decimal zero.</p>
+<h3>Imports and modules</h3>
+<p>A <code>.py</code> file is a Python <strong>module</strong>.</p>
+<pre><code class="language-python">from decimal import Decimal
+from django.db import transaction
+from .models import Wallet
+</code></pre>
+<p>These import:</p>
+<ul>
+<li><code>Decimal</code> from Python&#39;s standard library.</li>
+<li><code>transaction</code> from Django.</li>
+<li><code>Wallet</code> from our own <code>models.py</code>.</li>
+</ul>
+<p>The leading dot in <code>.models</code> means “inside the current package.”</p>
+<p>Conceptually this resembles JavaScript <code>import</code>, though the syntax and module systems differ.
+The empty <code>__init__.py</code> files mark the directories we use as Python packages.</p>
+<h3>Classes, inheritance, and self</h3>
+<p>From our code:</p>
+<pre><code class="language-python">class WalletError(Exception):
+    def __init__(self, message, status=400):
+        self.message = message
+        self.status = status
+        super().__init__(message)
+</code></pre>
+<p>Read this as:</p>
+<ol>
+<li>Create a class named <code>WalletError</code>.</li>
+<li>Inherit from Python&#39;s <code>Exception</code> class.</li>
+<li><code>__init__</code> initializes a new instance, like a JavaScript constructor.</li>
+<li><code>self</code> is the current instance, roughly like JavaScript&#39;s <code>this</code>.</li>
+<li>Store the message and HTTP status on that instance.</li>
+<li>Initialize the parent exception with <code>super()</code>.</li>
+</ol>
+<p>Unlike JavaScript&#39;s ordinary <code>this</code>, <code>self</code> is an explicit method parameter.
+Python supplies it when you call the method on an object.</p>
+<h3>Exceptions</h3>
+<p>JavaScript uses <code>throw</code>, <code>try</code>, and <code>catch</code>. Python uses <code>raise</code>, <code>try</code>, and <code>except</code>.</p>
+<pre><code class="language-python">try:
+    amount = parse_amount(payload.get(&quot;amount&quot;))
+except WalletError as exc:
+    print(exc.message)
+</code></pre>
+<p>Our service raises an error when a rule fails.
+Our view wrapper catches expected errors and converts them to JSON.</p>
+<h3>Tuples and unpacking</h3>
+<p>Our purchase service returns:</p>
+<pre><code class="language-python">return entry, True
+</code></pre>
+<p>That is a two-item <strong>tuple</strong>. The view unpacks it:</p>
+<pre><code class="language-python">entry, created = post_transaction(request.user, &quot;PURCHASE&quot;, body(request))
+</code></pre>
+<p>It is similar in usage to:</p>
+<pre><code class="language-javascript">const [entry, created] = postTransaction(user, &quot;PURCHASE&quot;, payload);
+</code></pre>
+<p>A tuple is an ordered container whose elements cannot be reassigned.</p>
+<h3>List comprehensions</h3>
+<p>This actual expression:</p>
+<pre><code class="language-python">[serialize_entry(entry) for entry in entries]
+</code></pre>
+<p>means “make a list by serializing each entry.”</p>
+<p>Its JavaScript equivalent is approximately:</p>
+<pre><code class="language-javascript">entries.map(entry =&gt; serializeEntry(entry));
+</code></pre>
+<p>A filter can also be included:</p>
+<pre><code class="language-python">[e.pk for e in entries if e.type == &quot;PURCHASE&quot;]
+</code></pre>
+<p>This resembles <code>.filter(...).map(...)</code>.</p>
+<h3>More syntax you will meet</h3>
+<ul>
+<li><code>len(value)</code>: length, like <code>.length</code> for strings or arrays.</li>
+<li><code>isinstance(value, str)</code>: check that a value is a string.</li>
+<li><code>str(value)</code>: turn a value into a string.</li>
+<li><code>int(value)</code>: convert a suitable value to an integer.</li>
+<li><code>.strip()</code>: remove surrounding whitespace, similar to <code>.trim()</code>.</li>
+<li><code>f&quot;Hello {username}&quot;</code>: formatted string, similar to a JS template literal.</li>
+<li><code>**extra</code>: collect or expand keyword arguments, somewhat like object rest/spread.</li>
+<li><code>*args</code>: collect or expand positional arguments, somewhat like array rest/spread.</li>
+<li><code>//</code>: integer floor division; <code>21 // 20</code> is <code>1</code>.</li>
+<li><code>2**63</code>: exponentiation.</li>
+<li><code>r&quot;[0-9]{1,17}&quot;</code>: raw string used here for a regular expression.</li>
+</ul>
+<p>The backend is written with <strong>synchronous</strong> Django functions. You do not add <code>await</code>
+to its ordinary ORM queries just because JavaScript database libraries often need it.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="4-django-models-and-sql-server" data-search="4. django models and sql server"><div class="chapter-label">CHAPTER 04</div><h2>4. Django models and SQL Server</h2><p>Open <a href="../backend/wallets/models.py">models.py</a>.</p>
+<p>The <strong>ORM</strong>, or object-relational mapper, lets Python code represent rows and express queries.
+It translates many model operations into SQL.</p>
+<p>A model class represents a table. A model instance represents a row.</p>
+<pre><code class="language-python">class Merchant(models.Model):
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=200)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = &quot;merchant&quot;
+        managed = False
+</code></pre>
+<p>The fields describe the columns. <code>Meta</code> supplies configuration.</p>
+<p>Notice <code>default=timezone.now</code>, without parentheses. We pass the function so Django
+can call it when a new object needs a timestamp. Calling <code>timezone.now()</code> in the
+field definition would calculate a value when the module loads.</p>
+<h3>Our six original model classes</h3>
+<table>
+<thead>
+<tr>
+<th>Python class</th>
+<th>Existing SQL table</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>User</code></td>
+<td><code>app_user</code></td>
+<td>Account and password hash</td>
+</tr>
+<tr>
+<td><code>Wallet</code></td>
+<td><code>wallet</code></td>
+<td>Owner, credit limit, currency, status</td>
+</tr>
+<tr>
+<td><code>Merchant</code></td>
+<td><code>merchant</code></td>
+<td>Where demo credit can be spent</td>
+</tr>
+<tr>
+<td><code>PaymentAttempt</code></td>
+<td><code>payment_attempt</code></td>
+<td>Repayment processing record</td>
+</tr>
+<tr>
+<td><code>WalletTransaction</code></td>
+<td><code>wallet_transaction</code></td>
+<td>Posted purchases, repayments, refunds</td>
+</tr>
+<tr>
+<td><code>CreditLimitChange</code></td>
+<td><code>credit_limit_change</code></td>
+<td>Audit trail for credit-limit changes</td>
+</tr>
+</tbody></table>
+<p>The <code>id</code> primary key is provided by Django&#39;s model machinery even when it is not explicitly
+written in the class. Our default is <code>BigAutoField</code>, matching the existing bigint identities.
+<code>entry.pk</code> refers to the primary key; for these models it is <code>entry.id</code>.</p>
+<h3>Relationships</h3>
+<pre><code class="language-python">user = models.OneToOneField(User, on_delete=models.PROTECT)
+</code></pre>
+<p>One wallet belongs to one user, and a user can have at most one wallet.</p>
+<pre><code class="language-python">wallet = models.ForeignKey(Wallet, on_delete=models.PROTECT)
+</code></pre>
+<p>Many transaction rows can reference the same wallet.</p>
+<p>For a foreign key named <code>wallet</code>:</p>
+<ul>
+<li><code>entry.wallet</code> gets the related model object.</li>
+<li><code>entry.wallet_id</code> is the underlying key value.</li>
+<li>Accessing <code>entry.wallet</code> can run another query unless that relationship was loaded already.</li>
+</ul>
+<p><code>PROTECT</code> prevents certain ORM deletions of objects that have dependent records.
+The SQL foreign keys also protect references at the database level.
+Neither replaces the SQL triggers that reject edits/deletions of financial history.</p>
+<p><code>ForeignKey(&quot;self&quot;, ...)</code> lets a refund reference another transaction: its original purchase.</p>
+<h3>Reading and writing</h3>
+<pre><code class="language-python">Merchant.objects.filter(is_active=True)
+</code></pre>
+<p>This creates a <strong>QuerySet</strong>, a description of a database query. It is generally lazy:
+SQL is run when the results are needed.</p>
+<pre><code class="language-python">Wallet.objects.get(user=user)
+</code></pre>
+<p>Expect exactly one row. <code>.get()</code> raises an exception if no row exists or more than one matches.</p>
+<pre><code class="language-python">WalletTransaction.objects.filter(idempotency_key=key).first()
+</code></pre>
+<p>Return the first matching row, or <code>None</code>.</p>
+<pre><code class="language-python">Merchant.objects.filter(pk=merchant_id, is_active=True).exists()
+</code></pre>
+<p>Ask whether at least one matching row exists.</p>
+<pre><code class="language-python">WalletTransaction.objects.create(
+    wallet=wallet,
+    merchant_id=merchant_id,
+    idempotency_key=key,
+    type=&quot;PURCHASE&quot;,
+    amount=amount,
+)
+</code></pre>
+<p>Insert a new row immediately. This is not just constructing an in-memory object.</p>
+<pre><code class="language-python">wallet.credit_limit = 5000000
+wallet.save(update_fields=[&quot;credit_limit&quot;])
+</code></pre>
+<p>Change an attribute, then save that field to SQL Server.</p>
+<p><strong>Important:</strong> model declarations do not make all validation automatic.
+Django does not automatically call <code>full_clean()</code> on every <code>save()</code>.
+We explicitly validate request input, enforce business rules in services, and retain SQL constraints.</p>
+<h3>Why managed=False matters</h3>
+<p><code>managed=False</code> means Django migrations do not manage the lifecycle of these existing tables.
+It does <strong>not</strong> make the models read-only. ORM queries and inserts still work.</p>
+<p>We created the six tables with SQL before integrating Django, so SQL scripts remain
+responsible for their schema. See section 12 before changing a model field.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="5-urls-views-middleware-and-decorators" data-search="5. urls, views, middleware, and decorators"><div class="chapter-label">CHAPTER 05</div><h2>5. URLs, views, middleware, and decorators</h2><h3>Routes: choosing a handler</h3>
+<p><a href="../backend/config/urls.py">config/urls.py</a> contains:</p>
+<pre><code class="language-python">urlpatterns = [path(&quot;api/&quot;, include(&quot;wallets.urls&quot;))]
+</code></pre>
+<p>It forwards routes starting with <code>api/</code> to <a href="../backend/wallets/urls.py">wallets/urls.py</a>.</p>
+<p>That file contains:</p>
+<pre><code class="language-python">path(&quot;purchases/&quot;, views.purchase)
+</code></pre>
+<p>Together, these produce <code>/api/purchases/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Handler</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/session/</code></td>
+<td><code>session</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/register/</code></td>
+<td><code>register</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/login/</code></td>
+<td><code>sign_in</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/logout/</code></td>
+<td><code>sign_out</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/wallet/</code></td>
+<td><code>summary</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/purchases/</code></td>
+<td><code>purchase</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/repayments/</code></td>
+<td><code>repay</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/refunds/</code></td>
+<td><code>refund</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/transactions/</code></td>
+<td><code>history</code></td>
+</tr>
+</tbody></table>
+<p>GET reads data. POST submits an action. Opening a POST-only endpoint in a browser address
+bar sends GET, so a <code>405 Method Not Allowed</code> response is expected.</p>
+<h3>A small view</h3>
+<p>From <a href="../backend/wallets/views.py">views.py</a>:</p>
+<pre><code class="language-python">@require_POST
+@endpoint()
+def purchase(request):
+    entry, created = post_transaction(request.user, &quot;PURCHASE&quot;, body(request))
+    return JsonResponse({&quot;transaction&quot;: serialize_entry(entry)}, status=201 if created else 200)
+</code></pre>
+<p>The view&#39;s job is to connect HTTP to the business logic.</p>
+<ul>
+<li><code>request</code> contains request data and context.</li>
+<li><code>request.user</code> identifies the authenticated user.</li>
+<li><code>body(request)</code> parses and validates the JSON object.</li>
+<li><code>post_transaction(...)</code> applies the purchase rules.</li>
+<li><code>serialize_entry(...)</code> makes a JSON-friendly dictionary.</li>
+<li><code>JsonResponse</code> sends JSON with the chosen HTTP status.</li>
+</ul>
+<h3>Decorators are function wrappers</h3>
+<p>A Python decorator is a function that takes another function and returns a replacement.
+It is not a comment or annotation that Python ignores.</p>
+<p>This:</p>
+<pre><code class="language-python">@require_POST
+@endpoint()
+def purchase(request):
+    ...
+</code></pre>
+<p>is conceptually equivalent to:</p>
+<pre><code class="language-python">purchase = require_POST(endpoint()(purchase))
+</code></pre>
+<p>The bottom decorator wraps the function first. At request time the outer wrapper runs first.</p>
+<ul>
+<li><code>require_POST</code> rejects the wrong HTTP method.</li>
+<li>Our <code>endpoint()</code> checks authentication and translates expected errors into JSON.</li>
+<li><code>endpoint(False)</code> allows anonymous requests, needed for login and registration.</li>
+</ul>
+<p>Inside <code>endpoint</code>, <code>decorate</code> receives the view and <code>wrapped</code> is the replacement function.
+This resembles a JavaScript higher-order function returning a closure.</p>
+<p><code>@wraps(view)</code> preserves useful metadata such as the original function&#39;s name.</p>
+<h3>Middleware runs around views</h3>
+<p>Middleware participates in handling requests and responses before or after the view.</p>
+<p>We configure:</p>
+<ul>
+<li><code>SecurityMiddleware</code>: Django&#39;s security-related request/response behavior.</li>
+<li><code>SessionMiddleware</code>: provides <code>request.session</code>.</li>
+<li><code>CommonMiddleware</code>: standard request handling, including applicable URL normalization.</li>
+<li><code>CsrfViewMiddleware</code>: checks CSRF protection for unsafe requests.</li>
+<li><code>AuthenticationMiddleware</code>: supplies <code>request.user</code> using the session.</li>
+</ul>
+<p>A request may be rejected before our view runs, for example if its CSRF token is missing.</p>
+<h3>Input and error handling</h3>
+<p><code>body(request)</code> checks that the content type is JSON, decodes the body with <code>json.loads</code>,
+and requires a dictionary. A valid JSON list such as <code>[]</code> is still rejected.</p>
+<p><code>json.loads</code> is similar to <code>JSON.parse</code>. JSON becomes ordinary Python values:
+objects become dictionaries, arrays become lists, and <code>null</code> becomes <code>None</code>.</p>
+<p>Typical responses:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200</td>
+<td>Read succeeded, login/logout succeeded, or a financial request was replayed</td>
+</tr>
+<tr>
+<td>201</td>
+<td>A new account or transaction was created</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Validation or business-rule failure</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Sign-in required or credentials incorrect</td>
+</tr>
+<tr>
+<td>403</td>
+<td>CSRF failure or demo operation disabled</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Requested purchase/wallet not found</td>
+</tr>
+<tr>
+<td>405</td>
+<td>Wrong HTTP method</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Duplicate/conflicting request, account, or wallet state</td>
+</tr>
+<tr>
+<td>415</td>
+<td>Request was not sent as JSON</td>
+</tr>
+<tr>
+<td>503</td>
+<td>A database operational error</td>
+</tr>
+</tbody></table>
+<p>The wrapper catches several expected exception types. It does not catch every programming error.
+An unexpected bug can still result in a 500 response.</p>
+<p>Its message for <code>IntegrityError</code> is deliberately general; not every possible SQL constraint
+failure has a separate user-friendly message yet.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="6-follow-one-purchase-from-beginning-to-end" data-search="6. follow one purchase from beginning to end"><div class="chapter-label">CHAPTER 06</div><h2>6. Follow one purchase from beginning to end</h2><p>Imagine a logged-in user with a 5,000,000-rial limit and zero debt buys something for 800,000 rials.</p>
+<h3>Step A: React sends the request</h3>
+<p>Illustrative request data:</p>
+<pre><code class="language-json">{
+  &quot;amount&quot;: &quot;800000&quot;,
+  &quot;merchant_id&quot;: &quot;1&quot;,
+  &quot;idempotency_key&quot;: &quot;84b6d3c9-2441-4e8f-8ef2-5e7b8e6d9901&quot;
+}
+</code></pre>
+<p>The merchant ID above is only an example; actual database IDs may differ.</p>
+<p>The frontend sends this to <code>POST /api/purchases/</code>, together with the session cookie
+and a CSRF header.</p>
+<p>Notice that <strong>amount is a string</strong>. The backend requires that contract.
+The backend also selects the wallet from the session&#39;s user; the client does not choose a wallet ID.</p>
+<h3>Step B: Django finds the view and parses the body</h3>
+<p>The route points to <code>purchase</code>. Its decorators enforce POST and authentication.
+<code>body(request)</code> returns a Python dictionary.</p>
+<h3>Step C: Validate the amount</h3>
+<p><code>parse_amount</code> checks:</p>
+<pre><code class="language-python">if not isinstance(value, str) or not re.fullmatch(r&quot;[0-9]{1,17}&quot;, value):
+    raise WalletError(&quot;Enter a positive whole number of rials.&quot;)
+</code></pre>
+<p>Read the expression as:</p>
+<ul>
+<li>Reject anything that is not a string.</li>
+<li>Reject strings that are not entirely 1–17 ASCII digits.</li>
+</ul>
+<p>Then:</p>
+<pre><code class="language-python">amount = Decimal(value)
+if amount &lt;= 0:
+    raise WalletError(&quot;Amount must be greater than zero.&quot;)
+</code></pre>
+<p><code>&quot;800000&quot;</code> succeeds. <code>&quot;0&quot;</code>, <code>&quot;-1&quot;</code>, <code>&quot;1.5&quot;</code>, and JSON number <code>800000</code> are rejected.</p>
+<p>The frontend converts Persian/Arabic digits to ASCII before submitting.
+The backend itself still expects the ASCII string format.</p>
+<p><strong>Why Decimal?</strong> JavaScript <code>Number</code> and Python <code>float</code> use binary floating-point arithmetic.
+That can introduce decimal rounding artifacts. Python&#39;s <code>Decimal</code>, constructed from a string,
+and SQL Server&#39;s <code>decimal</code> type keep these money values exact.</p>
+<h3>Step D: Validate identifiers and lock the wallet</h3>
+<p>The service parses the UUID request key and checks the merchant ID.
+Then it calls <code>lock_wallet(user)</code> inside a database transaction.</p>
+<pre><code class="language-python">cursor.execute(
+    &quot;SELECT id FROM dbo.wallet WITH (UPDLOCK, HOLDLOCK) WHERE user_id = %s&quot;,
+    [user.pk],
+)
+</code></pre>
+<p>This selects this user&#39;s wallet and acquires a lock used by our financial operations.</p>
+<p>The value is passed separately as a SQL parameter. It is not inserted into the SQL
+text using string interpolation.</p>
+<h3>Step E: Check for a repeated request</h3>
+<p>Before creating a row, the service looks for the same <code>idempotency_key</code>.
+If an existing row belongs to the same wallet and has the same type, amount, and merchant,
+the service returns that row with <code>created=False</code>.</p>
+<p>If the key has been used for a different operation, it raises a conflict.</p>
+<h3>Step F: Check credit and record the purchase</h3>
+<p>The service requires an active wallet and an active merchant.
+It calculates debt from transaction history, then checks:</p>
+<pre><code class="language-python">if amount &gt; wallet.credit_limit - debt:
+    raise WalletError(&quot;This purchase exceeds your available credit.&quot;)
+</code></pre>
+<p>If valid, <code>.objects.create(...)</code> inserts one purchase row.</p>
+<p>We do not decrement a separately stored balance. Future balance queries include this new row.</p>
+<h3>Step G: Return JSON</h3>
+<p><code>serialize_entry</code> converts the model instance into ordinary values:</p>
+<pre><code class="language-python">{
+    &quot;id&quot;: str(entry.pk),
+    &quot;type&quot;: entry.type,
+    &quot;amount&quot;: str(entry.amount),
+    &quot;merchant&quot;: entry.merchant.name if entry.merchant_id else None,
+    &quot;posted_at&quot;: entry.posted_at.isoformat(),
+}
+</code></pre>
+<p>IDs are strings in the API, avoiding JavaScript&#39;s safe-integer limit for large bigint IDs.
+Money is a string, preserving the API&#39;s exact-decimal contract.
+The timestamp is an ISO-formatted string.</p>
+<p>React receives the response and reloads wallet information.</p>
+<p>The new balances are:</p>
+<pre><code class="language-text">Credit limit:       5,000,000
+Outstanding debt:     800,000
+Available credit:   4,200,000
+</code></pre>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="7-registration-login-sessions-and-csrf" data-search="7. registration, login, sessions, and csrf"><div class="chapter-label">CHAPTER 07</div><h2>7. Registration, login, sessions, and CSRF</h2><h3>Registration</h3>
+<p>The <code>register</code> view:</p>
+<ol>
+<li>Requires demo mode.</li>
+<li>Parses username, email, and password.</li>
+<li>Runs username, email, and password validators.</li>
+<li>Starts a database transaction.</li>
+<li>Calls <code>User.objects.create_user(...)</code>.</li>
+<li>Creates the wallet and initial credit-limit audit record.</li>
+<li>Commits those account/wallet records if the block succeeds.</li>
+<li>Logs the user in and returns session information.</li>
+</ol>
+<p>The user model inherits <code>AbstractBaseUser</code>, which supplies password support and <code>last_login</code>.
+Our class adds the account fields matching the existing SQL table.</p>
+<p>In <code>UserManager.create_user</code>:</p>
+<pre><code class="language-python">user.set_password(password)
+user.save(using=self._db)
+</code></pre>
+<p><code>set_password</code> creates a password hash. The database does not store the submitted plaintext password.
+<code>save</code> then persists the account.</p>
+<p>Password policy validation is explicitly done by the registration view;
+the manager&#39;s <code>create_user</code> method does not itself run all those validators.</p>
+<p>The wallet starts and remains at zero credit when <code>create_demo_wallet</code> creates it.
+The customer then submits a credit request; an administrator approves or rejects it.</p>
+<p>This helper relies on the registration view&#39;s surrounding transaction.
+It does not have its own <code>@transaction.atomic</code> decorator.</p>
+<p>On approval, <code>credit_services.review_request</code> changes the limit and records the administrator as the audit actor.
+See <a href="#18-administrator-and-credit-request-milestone">the credit workflow guide</a> for the complete implementation.</p>
+<h3>Login</h3>
+<p><code>authenticate(...)</code> checks the submitted credentials using Django authentication.
+If successful, <code>login(request, user)</code> establishes the session.</p>
+<p>The browser holds a session cookie. Server-side session data is stored by Django
+in its session table. Future requests can then produce the correct <code>request.user</code>.</p>
+<p>The password is not sent again with every purchase, and we are not using JWT tokens here.</p>
+<p><code>logout(request)</code> clears the login session.</p>
+<h3>CSRF is separate from login</h3>
+<p>Browsers automatically send cookies with appropriate requests. That convenience creates
+a risk: another site might try to make a user&#39;s browser submit an unwanted action.</p>
+<p>CSRF protection helps prevent that by requiring a token the legitimate frontend obtains
+and returns in the <code>X-CSRFToken</code> header.</p>
+<p>Our <code>GET /api/session/</code> response includes:</p>
+<pre><code class="language-json">{
+  &quot;user&quot;: null,
+  &quot;csrfToken&quot;: &quot;a-token-generated-by-Django&quot;,
+  &quot;demo&quot;: true
+}
+</code></pre>
+<p>After login, <code>user</code> contains a username instead of <code>null</code>.
+The frontend updates its token from responses, including after authentication changes.</p>
+<p>A CSRF token is <strong>not</strong> the password or proof that you are logged in.
+Session authentication and CSRF protection solve different problems.</p>
+<p>We retain CSRF checks on registration, login, and financial actions.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="8-credit-repayments-and-refunds" data-search="8. credit, repayments, and refunds"><div class="chapter-label">CHAPTER 08</div><h2>8. Credit, repayments, and refunds</h2><h3>Debt comes from history</h3>
+<pre><code class="language-text">debt = sum(purchases) − sum(repayments) − sum(refunds)
+available credit = credit limit − debt
+</code></pre>
+<p><code>debt_for</code> performs the sum in SQL through the ORM.</p>
+<p><code>Case</code>/<code>When</code> choose a positive amount for purchases and a negative amount otherwise.
+<code>F(&quot;amount&quot;)</code> refers to the database column.
+<code>Sum(...)</code> asks the database to add the values.</p>
+<p>Conceptually:</p>
+<pre><code class="language-sql">SELECT SUM(
+    CASE WHEN type = &#39;PURCHASE&#39; THEN amount ELSE -amount END
+)
+FROM dbo.wallet_transaction
+WHERE wallet_id = @wallet_id;
+</code></pre>
+<p>Our schema also contains a <code>wallet_balance</code> SQL view.
+The current Django services calculate the same relationship through <code>debt_for</code>;
+they do not query that SQL view directly.</p>
+<h3>A repayment creates two records</h3>
+<p>For a simulated repayment of 300,000 rials:</p>
+<ol>
+<li>Check that the repayment does not exceed debt.</li>
+<li>Create a successful <code>PaymentAttempt</code> with provider <code>SIMULATOR</code>.</li>
+<li>Create a <code>REPAYMENT</code> transaction linked to it.</li>
+</ol>
+<p>These operations are inside one database transaction.</p>
+<p>After the example purchase and this repayment:</p>
+<pre><code class="language-text">Debt:             800,000 − 300,000 = 500,000
+Available credit: 5,000,000 − 500,000 = 4,500,000
+</code></pre>
+<p>There is no real payment provider verification. The simulator intentionally marks the attempt
+successful. A real gateway integration would need a different verification and settlement flow.</p>
+<p>A frozen wallet cannot make new purchases, but it can repay debt.
+A closed wallet cannot create new financial operations through these services.</p>
+<h3>A refund creates a new event</h3>
+<p>A refund does not edit or delete the original purchase.
+It creates a <code>REFUND</code> transaction whose <code>original_transaction_id</code> points to that purchase.</p>
+<p><code>refund_purchase</code> checks:</p>
+<ul>
+<li>Demo mode is enabled.</li>
+<li>Amount and request key are valid.</li>
+<li>The original purchase belongs to the authenticated user&#39;s wallet.</li>
+<li>The original row is a purchase, not a repayment or refund.</li>
+<li>A repeated key matches the same original purchase and amount.</li>
+<li>The wallet is not closed.</li>
+<li>Previous refunds plus this refund do not exceed the purchase.</li>
+<li>The refund does not exceed current outstanding debt.</li>
+</ul>
+<p>The merchant is copied from the original purchase, not trusted from client input.</p>
+<p>Example: after the 800,000 purchase and 300,000 repayment, a 100,000 refund gives:</p>
+<pre><code class="language-text">Debt:             500,000 − 100,000 = 400,000
+Available credit: 5,000,000 − 400,000 = 4,600,000
+</code></pre>
+<p>The original purchase remains 800,000. Its remaining refundable amount is now 700,000.
+However, current debt is only 400,000, so this demo currently allows at most 400,000 more
+to be refunded without another debt-increasing purchase.</p>
+<p>This limitation avoids creating a positive cash balance that our demo does not yet model.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="9-transactions-locking-and-duplicate-requests" data-search="9. transactions, locking, and duplicate requests"><div class="chapter-label">CHAPTER 09</div><h2>9. Transactions, locking, and duplicate requests</h2><p>These are three related but distinct ideas.</p>
+<h3>A business transaction versus a database transaction</h3>
+<p>A <code>WalletTransaction</code> is one financial event row, such as a purchase.</p>
+<p>A <strong>database transaction</strong> is a group of database operations that commit or roll back together.</p>
+<pre><code class="language-python">@transaction.atomic
+def post_transaction(user, kind, payload):
+    ...
+</code></pre>
+<p>This decorator wraps the function in a database transaction.
+A failure escaping the block causes its changes to roll back.
+Nested atomic blocks can use savepoints inside a surrounding transaction.</p>
+<p>Likewise:</p>
+<pre><code class="language-python">with transaction.atomic():
+    user = User.objects.create_user(username, email, password)
+    create_demo_wallet(user)
+</code></pre>
+<p>Here <code>with</code> introduces a <strong>context manager</strong>: Python enters a controlled context
+and exits it correctly even if an exception happens.</p>
+<p>JavaScript has no commonly used one-to-one equivalent for this syntax.
+The underlying idea resembles a transaction callback or carefully managed <code>try/finally</code>.</p>
+<h3>Why locking is also necessary</h3>
+<p>Suppose only 100 rials are available and two requests each try to spend 80.</p>
+<p>Without coordination:</p>
+<ol>
+<li>Request A reads 100 available.</li>
+<li>Request B also reads 100 available.</li>
+<li>Both decide 80 is allowed.</li>
+<li>Both spend, exceeding the limit.</li>
+</ol>
+<p>An atomic block alone does not automatically prevent this race.</p>
+<p>Our service acquires <code>UPDLOCK, HOLDLOCK</code> on the wallet lookup before reading debt.
+The operations using that same wallet-lock protocol must take turns.</p>
+<p>SQL Server controls the exact lock granularity; it can use row/key or broader locks.
+Our design should not be interpreted as a promise that SQL Server will only ever take a row lock.</p>
+<p>The dashboard and history services currently use the same lock inside atomic blocks.
+That gives them a consistent view relative to our writes, but also means these reads can briefly
+block financial operations. A larger app could refine that strategy.</p>
+<p>The guarantee depends on <strong>every balance-changing code path following the protocol</strong>.
+Direct SQL writes or future code that skips the lock can bypass these business rules.</p>
+<h3>Why idempotency is also necessary</h3>
+<p>A browser might submit a purchase, the database might commit it, and then the response might be lost.</p>
+<p>If the user retries, creating another purchase would be wrong.</p>
+<p>The frontend assigns a UUID to that logical action and reuses it on a retry.
+The backend checks the UUID and its payload:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>New key and valid payload</td>
+<td>Create a transaction; return 201</td>
+</tr>
+<tr>
+<td>Existing key and same payload</td>
+<td>Return original transaction; return 200</td>
+</tr>
+<tr>
+<td>Existing key and different payload/user</td>
+<td>Reject with 409</td>
+</tr>
+</tbody></table>
+<p>The unique SQL constraint is an additional safeguard against duplicate keys.
+The same pattern is used for repayments and refunds.</p>
+<p><strong>Atomicity</strong> prevents partial database operations.<br><strong>Locking</strong> coordinates competing operations.<br><strong>Idempotency</strong> prevents retries from creating duplicate effects.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="10-history-searching-and-pagination" data-search="10. history, searching, and pagination"><div class="chapter-label">CHAPTER 10</div><h2>10. History, searching, and pagination</h2><p>The history endpoint accepts query parameters:</p>
+<pre><code class="language-text">GET /api/transactions/?q=Campus&amp;type=PURCHASE&amp;page=1
+</code></pre>
+<p>These become <code>request.GET</code>, not a JSON body.</p>
+<p><code>transaction_history</code> always begins with the authenticated user&#39;s wallet.
+No filter allows switching to another user&#39;s transactions.</p>
+<p>Some useful ORM syntax:</p>
+<pre><code class="language-python">entries.filter(merchant__name__icontains=query)
+</code></pre>
+<p>Double underscores express traversal and a lookup:</p>
+<ol>
+<li>Follow the <code>merchant</code> relationship.</li>
+<li>Examine its <code>name</code>.</li>
+<li>Apply the case-insensitive contains lookup, subject to database text/collation behavior.</li>
+</ol>
+<pre><code class="language-python">Q(merchant__name__icontains=query) | Q(merchant__code__in=codes)
+</code></pre>
+<p><code>Q</code> objects describe conditions. <code>|</code> combines these conditions with SQL OR.
+The second condition supports the Persian names of our three demo merchants.</p>
+<pre><code class="language-python">entries.select_related(&quot;merchant&quot;)
+</code></pre>
+<p>Load the related merchant with the transaction query, avoiding a separate merchant query
+for each row.</p>
+<pre><code class="language-python">entries.order_by(&quot;-posted_at&quot;, &quot;-id&quot;)
+</code></pre>
+<p>Newest first; the ID breaks timestamp ties.</p>
+<p>The API returns 20 entries per page. The frontend displays Previous/Next controls.</p>
+<p>For a requested page number <code>page</code>:</p>
+<pre><code class="language-python">start = (page - 1) * 20
+end = page * 20
+</code></pre>
+<p>The service slices the ordered QuerySet using those bounds.
+It clamps a page beyond the last page to the final page.</p>
+<p>It also sums earlier refunds for the purchases on that page and returns
+<code>remaining_refundable</code> for each purchase.</p>
+<p>The older <code>/api/wallet/</code> response still includes the latest 50 transactions for compatibility.
+The current history interface uses the separate paginated endpoint, so it is not limited to those 50.</p>
+<p>Language and theme preferences are handled in React/localStorage, not in SQL Server.
+The backend returns English error messages; the frontend translates known messages for Persian.
+Stored timestamps remain UTC; the frontend formats them for display.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="11-configuration-and-the-database-connection" data-search="11. configuration and the database connection"><div class="chapter-label">CHAPTER 11</div><h2>11. Configuration and the database connection</h2><p>Open <a href="../backend/config/settings.py">settings.py</a>.</p>
+<h3>Dependencies</h3>
+<p><a href="../backend/requirements.txt">requirements.txt</a> currently declares:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Django 5.2.17</td>
+<td>Web framework, ORM, authentication, sessions</td>
+</tr>
+<tr>
+<td>mssql-django 1.8.0</td>
+<td>Django backend adapter for SQL Server</td>
+</tr>
+<tr>
+<td>pyodbc 5.3.0</td>
+<td>Python interface to the installed ODBC driver</td>
+</tr>
+</tbody></table>
+<p>Installing these also installs their required dependencies.
+Unlike npm&#39;s package lock, this file currently pins the direct dependencies, not every transitive dependency.</p>
+<p><code>.venv</code> is an isolated Python environment, containing its own interpreter entry point and packages.
+It is loosely comparable to a project-specific dependency installation, but it is not identical to
+<code>node_modules</code>.</p>
+<h3>Settings worth recognizing</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it means here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INSTALLED_APPS</code></td>
+<td>Django components and our <code>wallets</code> app</td>
+</tr>
+<tr>
+<td><code>AUTH_USER_MODEL</code></td>
+<td>Use <code>wallets.User</code>, matching <code>app_user</code></td>
+</tr>
+<tr>
+<td><code>ROOT_URLCONF</code></td>
+<td>Start routing in <code>config.urls</code></td>
+</tr>
+<tr>
+<td><code>DATABASES</code></td>
+<td>SQL Server connection</td>
+</tr>
+<tr>
+<td>Initial credit</td>
+<td>Zero; an administrator must approve a credit request</td>
+</tr>
+<tr>
+<td><code>DEMO_MODE</code></td>
+<td>Enables simulated registration and financial actions</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Local development behavior</td>
+</tr>
+<tr>
+<td><code>SECRET_KEY</code></td>
+<td>Django&#39;s signing secret</td>
+</tr>
+<tr>
+<td><code>ALLOWED_HOSTS</code></td>
+<td>Accepted HTTP hostnames</td>
+</tr>
+<tr>
+<td><code>TIME_ZONE / USE_TZ</code></td>
+<td>UTC and timezone-aware timestamps</td>
+</tr>
+</tbody></table>
+<p>Changing <code>DEMO_CREDIT_LIMIT</code> affects future registrations. It does not retroactively
+update existing wallets or create their audit records.</p>
+<h3>Environment variables</h3>
+<pre><code class="language-python">os.getenv(&quot;DB_NAME&quot;, &quot;CreditWallet&quot;)
+</code></pre>
+<p>Read <code>DB_NAME</code> from the process environment; use <code>CreditWallet</code> if it is absent.</p>
+<p>The equivalent idea in JavaScript is reading <code>process.env.DB_NAME</code> with a fallback.</p>
+<p>The defaults are:</p>
+<ul>
+<li>Database: <code>CreditWallet</code></li>
+<li>Server: <code>MIA-LAPTOP</code></li>
+<li>Driver: <code>ODBC Driver 17 for SQL Server</code></li>
+<li>Authentication: Windows integrated authentication</li>
+</ul>
+<p>The database username/password settings are omitted, so the connection uses the Windows identity
+running the backend. A working connection in one Windows account does not automatically grant access to every account.</p>
+<p><code>TrustServerCertificate=yes</code> permits the local SQL Server certificate setup.
+It is a development connection choice, not a complete production TLS configuration.</p>
+<p>A <code>.env</code> file is not automatically read by this code.
+Variables must be present in the process environment, unless we later add a loader.</p>
+<h3>The local secret</h3>
+<p>If <code>DJANGO_SECRET_KEY</code> is absent in development, settings read the ignored
+<code>backend/.django-secret</code> file. Do not put its contents in Git or frontend code.</p>
+<p>This is different from a user&#39;s password and from a SQL Server password.</p>
+<h3>SQLServerUUIDField</h3>
+<p>Open <a href="../backend/wallets/fields.py">fields.py</a>.</p>
+<p>The existing SQL tables use native SQL Server <code>uniqueidentifier</code> columns.
+The installed adapter&#39;s normal UUID handling uses a char(32)-style representation.</p>
+<p>Our field subclasses <code>models.UUIDField</code> and prepares a canonical, hyphenated UUID string
+for the existing native columns. It also reports the appropriate database type.</p>
+<p>This is a compatibility detail. It does not generate the idempotency keys;
+the frontend generates those keys and the service validates them.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="12-migrations-the-important-exception-in-this-project" data-search="12. migrations: the important exception in this project"><div class="chapter-label">CHAPTER 12</div><h2>12. Migrations: the important exception in this project</h2><p>In a typical new Django app, model changes lead to migrations that create or alter tables.</p>
+<p>Our project began with manually created SQL tables. Therefore:</p>
+<ul>
+<li>The six original application models are <code>managed=False</code>. The new CreditRequest and WalletStatusChange models are managed by Django migrations.</li>
+<li>The original SQL script creates those tables and their constraints/triggers.</li>
+<li>Django migrations create its framework tables, including sessions and migration tracking.</li>
+<li>The initial <code>wallets</code> migration records unmanaged model state; it does not recreate those six tables.</li>
+</ul>
+<p>The migration file says <code>CreateModel</code>, but the <code>managed=False</code> option makes the
+database table-creation operation a no-op for those models.</p>
+<p>The historical migration is not a complete authoritative specification of our hand-written SQL schema.
+In particular, some unmanaged relationships/custom-field changes are not represented there
+the same way they are in the current models.</p>
+<p><strong>Do not assume that adding a field in models.py changes SQL Server.</strong>
+For an existing financial table, we need an explicit versioned SQL schema change and a matching Python mapping.</p>
+<p>Also, <code>makemigrations --check</code> finding no changes does not prove that the live unmanaged SQL schema matches the models.
+It checks Django&#39;s migration state, not every external SQL constraint.</p>
+<p>Do not rerun <code>001_initial_schema.sql</code> against an already initialized database to make an incremental change.
+It intentionally refuses to overwrite existing application tables.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="13-commands-and-verification" data-search="13. commands and verification"><div class="chapter-label">CHAPTER 13</div><h2>13. Commands and verification</h2><p>Open PowerShell:</p>
+<pre><code class="language-powershell">cd &quot;C:\Users\kimia\Projects\UniProject\backend&quot;
+</code></pre>
+<h3>Start the backend</h3>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+</code></pre>
+<p>Read this command from left to right:</p>
+<ol>
+<li>Use this project&#39;s Python interpreter.</li>
+<li>Run <code>manage.py</code>.</li>
+<li>Ask Django to start its development server.</li>
+<li>Listen on the specified local address and port.</li>
+</ol>
+<p>Press Ctrl+C to stop it. The normal command reloads the server after many code changes.
+It is a development server, not a production deployment.</p>
+<p>You do not need to activate the virtual environment when using this explicit interpreter path.</p>
+<h3>Useful checks</h3>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+</code></pre>
+<ul>
+<li><code>manage.py check</code>: Django configuration/model checks; not a full API test.</li>
+<li><code>-m pip check</code>: check installed Python dependency compatibility.</li>
+<li><code>makemigrations --check --dry-run</code>: inspect whether Django sees unrecorded model-state changes.</li>
+</ul>
+<p><code>python -m package</code> means “run the package&#39;s command-line module using this interpreter.”</p>
+<h3>Sample merchants</h3>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe manage.py seed_demo
+</code></pre>
+<p>This creates the three sample merchants if absent.
+It writes persistent data and is designed to be safe to repeat.</p>
+<p>Django discovers the command from
+<a href="../backend/wallets/management/commands/seed_demo.py">management/commands/seed_demo.py</a>.
+Its <code>Command.handle</code> method contains the action.</p>
+<h3>Integration verification</h3>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe manage.py verify_demo
+</code></pre>
+<p>This uses Django&#39;s test client to call API views against the actual SQL Server database,
+without requiring the development HTTP server to be running.</p>
+<p>It uses synthetic users, enables CSRF enforcement on the test client, and checks:</p>
+<ul>
+<li>Registration, hashing, login, logout, and authentication requirements.</li>
+<li>Purchases and balance calculations.</li>
+<li>Invalid amounts and overspending.</li>
+<li>Repayments and overpayments.</li>
+<li>Idempotent retries.</li>
+<li>Wallet status restrictions.</li>
+<li>Refund rules and ownership.</li>
+<li>Search, Persian demo-merchant search, and pagination.</li>
+</ul>
+<p>The current version reports <strong>53 checks</strong>. It places its synthetic records inside an outer
+database transaction and rolls them back at the end. Identity sequences may still advance;
+gaps in IDs are normal.</p>
+<p>This command does not prove concurrent-request behavior under load.
+The lock protocol is implemented, but dedicated concurrency/load tests remain future work.</p>
+<p>The separate Playwright tests exercise desktop/mobile frontend behavior with mocked API responses.
+Those tests and the SQL integration checks cover different parts of the app.</p>
+<h3>Safe first experiments</h3>
+<p>These use ordinary Python and do not connect to SQL Server:</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -c &quot;print(&#39;Hello from Python&#39;)&quot;
+.\.venv\Scripts\python.exe -c &quot;from decimal import Decimal; print(Decimal(&#39;5000000&#39;) - Decimal(&#39;800000&#39;))&quot;
+</code></pre>
+<p>For an interactive Python session:</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe
+</code></pre>
+<p>Try the syntax examples from section 3. Enter <code>exit()</code> to leave.</p>
+<p><code>manage.py shell</code> is different: it loads Django and can access the real database.
+Treat ORM writes there as real changes to this project&#39;s data, not isolated exercises.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="14-where-to-make-future-changes" data-search="14. where to make future changes"><div class="chapter-label">CHAPTER 14</div><h2>14. Where to make future changes</h2><table>
+<thead>
+<tr>
+<th>Desired change</th>
+<th>Start here</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Add an API address</td>
+<td><code>wallets/urls.py</code></td>
+<td>URL-to-handler mapping</td>
+</tr>
+<tr>
+<td>Change request parsing/response status</td>
+<td><code>wallets/views.py</code></td>
+<td>HTTP behavior</td>
+</tr>
+<tr>
+<td>Change spending/refund rules</td>
+<td><code>wallets/services.py</code></td>
+<td>Business rules</td>
+</tr>
+<tr>
+<td>Map a new database column</td>
+<td>SQL migration + <code>wallets/models.py</code></td>
+<td>Existing tables are SQL-owned</td>
+</tr>
+<tr>
+<td>Change initial demo allowance</td>
+<td><code>config/settings.py</code></td>
+<td>Configuration for new accounts</td>
+</tr>
+<tr>
+<td>Add a sample merchant</td>
+<td><code>seed_demo.py</code></td>
+<td>Demo fixtures</td>
+</tr>
+<tr>
+<td>Add a backend integration check</td>
+<td><code>verify_demo.py</code></td>
+<td>Real SQL Server verification</td>
+</tr>
+<tr>
+<td>Translate interface text or change theme</td>
+<td>Frontend files</td>
+<td>Presentation/preferences</td>
+</tr>
+<tr>
+<td>Add a real payment gateway</td>
+<td>New payment service and verification flow</td>
+<td>Simulator is insufficient</td>
+</tr>
+</tbody></table>
+<p>An example of a good development sequence for a new operation:</p>
+<ol>
+<li>Define its inputs and expected result.</li>
+<li>Write the business rule in a service.</li>
+<li>Keep all financial changes within the transaction/lock protocol.</li>
+<li>Add the view and route.</li>
+<li>Add success and failure checks.</li>
+<li>Connect a frontend form.</li>
+</ol>
+<p>Do not place financial rules only in React. Anyone who can call the API can bypass the interface.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="15-a-small-learning-plan" data-search="15. a small learning plan"><div class="chapter-label">CHAPTER 15</div><h2>15. A small learning plan</h2><h3>Lesson 1: Python without Django</h3>
+<p>Practice variables, dictionaries, lists, <code>if</code>, <code>def</code>, and <code>return</code>.</p>
+<p>Write a pure Python function that calculates available credit.
+Check that <code>available_credit(5000000, 800000)</code> returns <code>4200000</code>.</p>
+<h3>Lesson 2: Read one route and view</h3>
+<p>Open <code>wallets/urls.py</code>, find <code>purchases/</code>, and follow it to <code>purchase</code> in <code>views.py</code>.</p>
+<p>Explain, in your own words:</p>
+<ul>
+<li>What <code>request.user</code> represents.</li>
+<li>Why the request body is parsed.</li>
+<li>Why the view returns 201 for a new transaction and 200 for a retry.</li>
+</ul>
+<h3>Lesson 3: Read the business logic</h3>
+<p>Read <code>parse_amount</code>, then <code>post_transaction</code>.</p>
+<p>Identify the exact checks that reject zero, insufficient credit, and a reused key with a different amount.</p>
+<h3>Lesson 4: Connect a model to a table</h3>
+<p>Read <code>WalletTransaction</code> beside the SQL table definition.</p>
+<p>Find:</p>
+<ul>
+<li>The primary key.</li>
+<li>The wallet foreign key.</li>
+<li>The link to an original purchase.</li>
+<li>The idempotency key.</li>
+<li>Constraints enforced in SQL beyond the model declarations.</li>
+</ul>
+<h3>Lesson 5: Follow a refund and verify it</h3>
+<p>Read <code>refund_purchase</code> and the refund checks in <code>verify_demo</code>.</p>
+<p>Calculate the expected debt after a purchase, repayment, and partial refund.
+Then run <code>verify_demo</code> and compare its checks to those rules.</p>
+<p>Your first goal is to explain these flows. You do not need to build a production authentication
+system or learn asynchronous Python before understanding this synchronous app.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="16-what-is-still-a-demo" data-search="16. what is still a demo"><div class="chapter-label">CHAPTER 16</div><h2>16. What is still a demo</h2><p>These are current boundaries of the implementation, not missing Python knowledge on your part.</p>
+<ul>
+<li>Credit approval is simulated by an administrator; there is no external credit assessment.</li>
+<li>Repayments are marked successful by the simulator.</li>
+<li>Refunds cannot create a customer cash balance after full repayment.</li>
+<li>The React administrator dashboard approves/rejects requests, changes limits, and freezes/unfreezes wallets.</li>
+<li>The dashboard checks is_staff on the server. Django&#39;s built-in admin/permissions framework is not configured.</li>
+<li>Use <code>promote_admin --username YOUR_USERNAME</code> for an existing account; our custom manager does not provide a <code>createsuperuser</code> workflow.</li>
+<li>Password recovery uses a one-time email link. Email verification at registration and login rate limiting are still pending.</li>
+<li>Raw SQL or privileged database access can bypass some application-level rules.</li>
+<li>Some error handling is intentionally broad.</li>
+<li>Reads currently use conservative wallet locking.</li>
+<li>No production hosting or real payment settlement has been configured.</li>
+</ul>
+<p>The important foundation is already present: server-side identity, database-backed operations,
+exact money handling, validation, atomic writes, request idempotency, and tests of the main flows.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="17-glossary-and-self-check" data-search="17. glossary and self-check"><div class="chapter-label">CHAPTER 17</div><h2>17. Glossary and self-check</h2><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in this project</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backend</td>
+<td>Python/Django code processing requests</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td>Django&#39;s reusable web/database infrastructure</td>
+</tr>
+<tr>
+<td>Module</td>
+<td>A Python source file</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>A group of Python modules</td>
+</tr>
+<tr>
+<td>View</td>
+<td>HTTP request handler</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Our function containing business rules</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>Python representation of a database table</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>Converts model operations to SQL</td>
+</tr>
+<tr>
+<td>QuerySet</td>
+<td>Usually-lazy description of a database query</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Recorded model/schema evolution operation</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>Server-side login state associated with a browser cookie</td>
+</tr>
+<tr>
+<td>CSRF</td>
+<td>Protection against unwanted cross-site actions</td>
+</tr>
+<tr>
+<td>Decimal</td>
+<td>Exact-decimal numeric type</td>
+</tr>
+<tr>
+<td>Atomic block</td>
+<td>Database operations that commit or roll back together</td>
+</tr>
+<tr>
+<td>Lock</td>
+<td>Coordination between competing database operations</td>
+</tr>
+<tr>
+<td>Idempotency key</td>
+<td>Identifier that prevents a retry from duplicating an action</td>
+</tr>
+<tr>
+<td>Serialization</td>
+<td>Converting model values to JSON-friendly values</td>
+</tr>
+<tr>
+<td>Audit record</td>
+<td>Persistent record of a change and its actor/reason</td>
+</tr>
+</tbody></table>
+<p><strong>Try answering before reading the answers:</strong></p>
+<ol>
+<li>Does <code>managed=False</code> stop Django from inserting purchases?</li>
+<li>Does React decide which user&#39;s wallet is charged?</li>
+<li>Why does a repayment create two rows?</li>
+<li>Does an atomic transaction alone prevent overspending races?</li>
+<li>Why not delete the purchase when refunding it?</li>
+<li>Does approving a 7,000,000-rial request add that amount to the old limit?</li>
+<li>Where does the frontend&#39;s Persian language preference live?</li>
+</ol>
+<p><strong>Answers:</strong></p>
+<ol>
+<li>No. It changes schema-management behavior, not normal ORM read/write access.</li>
+<li>No. The backend derives the wallet from the authenticated user.</li>
+<li>One row records the simulated payment attempt; one records its financial effect.</li>
+<li>No. Our shared wallet-lock protocol provides the additional coordination.</li>
+<li>Keeping the purchase and a linked refund preserves the history.</li>
+<li>No. The request specifies the new total limit; approval replaces the old limit.</li>
+<li>In browser localStorage; the current backend does not store it.</li>
+</ol>
+<p>When you can follow the purchase view into its service and explain why the service locks,
+validates, and inserts a row, you understand the core of this backend.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section>
+<section class="chapter" id="18-administrator-and-credit-request-milestone" data-search="18. administrator and credit-request milestone"><div class="chapter-label">CHAPTER 18</div><h2>18. Administrator and credit-request milestone</h2><p>New accounts start with zero credit. Existing limits are preserved. Customers request a <strong>total limit</strong>, so a request for 7,000,000 rials replaces a 5,000,000-rial limit with 7,000,000 when approved; it does not add 7,000,000.</p>
+<h3>Enable your administrator account</h3>
+<p>Register an account normally, then run this from the project folder in PowerShell, replacing YOUR_USERNAME:</p>
+<pre><code class="language-powershell">.\backend\.venv\Scripts\python.exe backend\manage.py promote_admin --username &quot;YOUR_USERNAME&quot;
+</code></pre>
+<p>Refresh the browser. Use <strong>Admin dashboard</strong> beside <strong>My wallet</strong>. No default administrator password is created. This local command grants is_staff to the specified existing active user; public registration cannot grant administrator privileges. This is our custom React dashboard, not Django&#39;s built-in admin.</p>
+<p>For a realistic demo, use two accounts: a customer and an administrator, with separate browsers or a private window. Staff can manage any wallet, including their own; separation of duties is a future enhancement.</p>
+<h3>Try the workflow</h3>
+<ol>
+<li>As the customer, enter a desired total limit and reason under Request credit.</li>
+<li>As the administrator, open Credit requests, choose Approve request or Reject request, and supply a decision reason.</li>
+<li>As the customer, press Refresh in Request credit to update both the decision history and wallet balance.</li>
+<li>In Users and wallets, search by username/email. Change credit limits, freeze/unfreeze wallets, or inspect Audit history.</li>
+<li>Purchases are blocked when frozen; repayment and eligible refunds remain available.</li>
+</ol>
+<p>No real lending decision or bank payment takes place. This remains an educational simulation.</p>
+<h3>Database changes</h3>
+<p>The six original tables remain unmanaged Django mappings. Two new tables are <strong>managed by Django migrations</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Keys and important fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>credit_request</td>
+<td>bigint primary key; wallet_id FK; unique UUID idempotency_key; requested_limit; reason; status; created_at; nullable reviewed_by_id FK to app_user; reviewed_at; decision_reason</td>
+</tr>
+<tr>
+<td>wallet_status_change</td>
+<td>bigint primary key; wallet_id FK; changed_by_id FK to app_user; old_status; new_status; reason; created_at</td>
+</tr>
+</tbody></table>
+<p>Migration 0002 creates the tables. Migration 0003 adds database checks, an initial pending-request index, and triggers protecting request history and status audit records. Migration 0004 allows multiple pending requests per wallet. Each amount is a desired total limit. An approval cannot lower the current limit. Credit changes still use the original credit_limit_change table and its immutable audit trigger.</p>
+<p>Apply on another installation after the initial SQL schema:</p>
+<pre><code class="language-powershell">.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+</code></pre>
+<p>The guard migration deliberately has no automatic reverse operation: deleting financial history is not a routine rollback.</p>
+<h3>Backend explanation for a JavaScript developer</h3>
+<p>Read credit_views.py first. Each function resembles an Express route handler: it receives the request, parses input, calls a service, and returns JSON. The endpoint decorator requires a signed-in account and converts expected exceptions to HTTP errors.</p>
+<p>credit_services.py contains business rules. staff_only resembles authorization middleware, but is called inside each administrative service, so hiding a button is never the security boundary.</p>
+<p>The @transaction.atomic decorator makes each write a single SQL transaction. Every financial/admin write locks the same wallet row before checking debt or updating its limit. This ensures a simultaneous purchase and limit reduction cannot both act on an old balance.</p>
+<p>submit_request validates a positive whole-rial amount and nonblank reason. Its UUID key gives retries the same result instead of creating duplicates. Requests belong to the authenticated user&#39;s wallet, regardless of any wallet ID supplied by the client.</p>
+<p>review_request only permits PENDING → APPROVED or PENDING → REJECTED. Approval changes the total limit and writes its audit record in the same transaction as the decision. An exact retry by the same reviewer returns the existing decision. A conflicting second decision returns HTTP 409.</p>
+<p>edit_wallet accepts either a limit change or a freeze/unfreeze. The browser sends the limit/status it originally saw. The service compares that value with the locked current row; if they differ, it returns 409 and the administrator must refresh. Limits cannot fall below outstanding debt. Every actual change records actor, reason, time, and old/new values.</p>
+<p>request_list only selects the current customer&#39;s requests. Admin lists and audits require is_staff and paginate 20 records per page. Admin wallet balances are informational snapshots; all mutations recheck current debt under the wallet lock.</p>
+<h3>API</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>URL</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET / POST</td>
+<td>/api/credit-requests/</td>
+<td>Customer&#39;s own requests / submit</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/admin/credit-requests/?status=PENDING&amp;page=1</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/admin/credit-requests/ID/review/</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/admin/wallets/?q=NAME&amp;page=1</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/admin/wallets/ID/edit/</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/admin/wallets/ID/audit/?kind=limit&amp;page=1</td>
+<td>Administrator; kind can be status</td>
+</tr>
+</tbody></table>
+<p>All POST endpoints require the session&#39;s CSRF token. Submit payload: requested_limit (string), reason, idempotency_key. Review payload: decision (APPROVED/REJECTED), reason. Limit edit: action=limit, credit_limit (whole-number string), expected_limit, reason. Status edit: action=status, status (ACTIVE/FROZEN), expected_status, reason.</p>
+<p>English/Persian, RTL, theme preferences, and Persian digit input remain supported. User-written reasons are preserved as entered.</p>
+<h3>Verification and limits</h3>
+<p>verify_demo exercises SQL Server using fixtures rolled back afterward, including permissions, credit decisions, retries, audit attribution, stale edits, debt floors, freezing, and the existing purchase/repayment/refund flows. Playwright verifies customer submission and administrator actions at desktop/mobile sizes using mocked API responses.</p>
+<p>These are sequential integration tests, not a concurrency stress test. The app does not yet provide login rate limiting, notifications, real payment processing, or production deployment configuration. Request changes are visible after Refresh; there is no background polling.</p>
+<a class="back-top" href="#overview">Back to overview ↑</a></section></div><p id="no-results" hidden>No matching chapter. Try a shorter word, or clear the search.</p><footer>You are reading a local learning guide. Interactive examples are simulations; they never call your API or change SQL Server.<br>Source: BACKEND_GUIDE_FOR_JS_DEVELOPERS.md + ADMIN_AND_CREDIT_WORKFLOW.md</footer></main></div><script>
+(() => {
+const $ = id => document.getElementById(id)
+const steps = [
+{label:'1 · Send',title:'React sends the intention',file:'frontend/src/App.jsx → api.js',body:'The form sends an amount as a string, a merchant ID, and an idempotency key. It does not send a trusted wallet balance or select the user’s wallet.',code:'POST /api/purchases/\n{ "amount": "800000", "merchant_id": "1",\n  "idempotency_key": "<a UUID>" }'},
+{label:'2 · Identify',title:'Django checks the caller',file:'config/settings.py → wallets/urls.py',body:'Session middleware loads login state. Authentication identifies the user, CSRF middleware checks the POST token, and URL routing selects the purchase view. The endpoint wrapper rejects anonymous access.',code:'path("purchases/", views.purchase)\n# The backend uses request.user.'},
+{label:'3 · Validate',title:'The view calls the service',file:'wallets/views.py → wallets/services.py',body:'The view parses the JSON object. post_transaction validates the whole-rial amount and UUID, then locks the authenticated user’s wallet. An exact retry can return an already-recorded transaction.',code:'entry, created = post_transaction(\n    request.user, "PURCHASE", body(request)\n)'},
+{label:'4 · Check',title:'Read debt while holding the lock',file:'wallets/services.py · lock_wallet / debt_for',body:'The wallet lock coordinates writes. The service checks the wallet is active, the merchant exists and is active, and the purchase fits within available credit.',code:'available = credit_limit - debt\n# 5,000,000 - 0 = 5,000,000\n# 800,000 <= 5,000,000 → allowed'},
+{label:'5 · Record',title:'Insert a ledger entry',file:'wallets/models.py → SQL Server',body:'Django creates a PURCHASE transaction. The atomic transaction commits the complete operation or rolls back on failure. Debt is derived from ledger entries; the purchase does not lower the approved limit.',code:'WalletTransaction.objects.create(\n    wallet=wallet, merchant_id=merchant_id,\n    idempotency_key=key,\n    type="PURCHASE", amount=amount\n)'},
+{label:'6 · Respond',title:'Send JSON; refresh the screen',file:'wallets/views.py → React',body:'A new purchase returns HTTP 201; an exact replay returns 200. React reloads the wallet and history. The result is 800,000 rials of debt and 4,200,000 available.',code:'credit_limit:      5,000,000\noutstanding_debt:    800,000\navailable_credit:  4,200,000'}
+]
+let current = 0
+steps.forEach((step,index) => { const button=document.createElement('button');button.textContent=step.label;button.onclick=()=>showStep(index);$('step-nav').append(button) })
+function showStep(index) {
+ current=index
+ const step=steps[index], panel=$('step-panel')
+ panel.replaceChildren()
+ const h=document.createElement('h3');h.textContent=step.title
+ const path=document.createElement('p');path.className='muted';path.textContent=step.file
+ const p=document.createElement('p');p.textContent=step.body
+ const pre=document.createElement('pre');pre.textContent=step.code
+ panel.append(h,path,p,pre)
+ ;[...$('step-nav').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+ $('step-prev').disabled=index===0;$('step-next').disabled=index===steps.length-1
+}
+$('step-prev').onclick=()=>showStep(current-1);$('step-next').onclick=()=>showStep(current+1);showStep(0)
+const limit=5000000n
+let debt=0n
+const format=n=>n.toLocaleString('en-US')
+function balance(message) {
+ $('sim-debt').textContent=format(debt);$('sim-available').textContent=format(limit-debt)
+ $('sim-meter').style.width=Number(debt*100n/limit)+'%'
+ $('sim-message').textContent=message
+}
+function amount() {
+ const raw=$('sim-amount').value.trim().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)-(c>='۰'?1776:1632)))
+ if(!/^[0-9]{1,17}$/.test(raw)||BigInt(raw)<=0n) {balance('Enter a positive whole number of rials. Nothing changed.');return null}
+ return BigInt(raw)
+}
+$('sim-buy').onclick=()=>{const n=amount();if(n===null)return;if(n>limit-debt)return balance('Rejected: this purchase exceeds available credit. Nothing changed.');debt+=n;balance('Purchase accepted: debt increased by '+format(n)+' rials. The approved limit stayed the same.')}
+$('sim-repay').onclick=()=>{const n=amount();if(n===null)return;if(n>debt)return balance('Rejected: repayment cannot exceed outstanding debt. Nothing changed.');debt-=n;balance('Repayment accepted: debt decreased by '+format(n)+' rials and available credit increased.')}
+$('sim-reset').onclick=()=>{debt=0n;$('sim-amount').value='800000';balance('Example reset. Start with an approved limit and zero debt.')}
+function setTheme(theme) { document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'Light theme':'Dark theme';$('theme').setAttribute('aria-label','Switch to '+(theme==='dark'?'light':'dark')+' theme');try{localStorage.setItem('backend-guide-theme',theme)}catch{} }
+let saved;try{saved=localStorage.getItem('backend-guide-theme')}catch{}
+setTheme(saved==='dark'?'dark':'light')
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
+$('print').onclick=()=>window.print()
+document.querySelectorAll('.chapter table').forEach(table=>{const wrap=document.createElement('div');wrap.className='table-scroll';table.before(wrap);wrap.append(table)})
+document.querySelectorAll('pre>code').forEach(code=>{
+ const pre=code.parentElement
+ const head=document.createElement('div');head.className='code-head'
+ const label=document.createElement('span');label.textContent=(code.className.replace('language-','')||'example')
+ const copy=document.createElement('button');copy.textContent='Copy';copy.setAttribute('aria-label','Copy '+label.textContent+' example')
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);copy.textContent='Copied'}catch{const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);copy.textContent='Selected — Ctrl+C'}setTimeout(()=>copy.textContent='Copy',2000)}
+ head.append(label,copy);pre.before(head)
+})
+const chapters=[...document.querySelectorAll('.chapter')]
+const links=[...document.querySelectorAll('nav>a')]
+const textIndex=chapters.map(section=>section.textContent.toLowerCase())
+function filter() {
+ const q=$('search').value.trim().toLowerCase()
+ let count=0
+ chapters.forEach((section,i)=>{const match=!q||textIndex[i].includes(q);section.hidden=!match;if(match)count++;const a=links.find(a=>a.hash==='#'+section.id);if(a)a.hidden=!match})
+ $('search-status').textContent=q?count+' matching chapters':''
+ $('no-results').hidden=count!==0
+}
+$('search').addEventListener('input',filter)
+function revealHash(){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target?.hidden){$('search').value='';filter()}}
+window.addEventListener('hashchange',revealHash);revealHash()
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+entry.target.id)))}})},{rootMargin:'-10% 0px -65% 0px'})
+document.querySelectorAll('.chapter,#overview').forEach(s=>observer.observe(s))
+function progress(){const max=document.documentElement.scrollHeight-innerHeight;$('progress').style.width=(max>0?scrollY/max*100:0)+'%'}
+window.addEventListener('scroll',progress,{passive:true});progress()
+window.addEventListener('beforeprint',()=>{document.querySelectorAll('details').forEach(d=>{d.dataset.wasOpen=String(d.open);d.open=true})})
+window.addEventListener('afterprint',()=>{document.querySelectorAll('details').forEach(d=>d.open=d.dataset.wasOpen==='true')})
+})()
+</script></body></html>

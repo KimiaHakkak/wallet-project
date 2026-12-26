@@ -1,8 +1,11 @@
 from django.urls import path
-from . import views, credit_views
+from . import views, credit_views, recovery
 
 urlpatterns = [
+    path("password-reset/", recovery.request_reset),
+    path("password-reset/confirm/", recovery.confirm_reset),
     path("credit-requests/", credit_views.requests),
+    path("credit-requests/<int:request_id>/update/", credit_views.update_request),
     path("admin/credit-requests/", credit_views.admin_requests),
     path("admin/credit-requests/<int:request_id>/review/", credit_views.review),
     path("admin/wallets/", credit_views.admin_wallets),

@@ -65,7 +65,15 @@ class Command(BaseCommand):
         request_id = response.json()["request"]["id"]
         self.verify_condition(post("credit-requests", credit).status_code == 200, "Credit request retry is idempotent")
         self.verify_condition(post("credit-requests", {**credit, "requested_limit": "6000000"}).status_code == 409, "Changed credit retry rejected")
-        self.verify_condition(post("credit-requests", {**credit, "idempotency_key": str(uuid4())}).status_code == 409, "Only one pending request")
+        second = post("credit-requests", {**credit, "requested_limit": "4000000", "idempotency_key": str(uuid4())})
+        self.verify_condition(second.status_code == 201 and CreditRequest.objects.filter(wallet=wallet, status="PENDING").count() == 2, "Two concurrent pending requests")
+        requests_url = "/api/admin/credit-requests/"
+        self.verify_condition(admin.get(requests_url, {"q": fields["email"]}).json()["total"] == 2, "Pending requests by email")
+        self.verify_condition(admin.get(requests_url, {"q": username, "status": "APPROVED"}).json()["total"] == 0, "Request status and search combine")
+        self.verify_condition(admin.get(requests_url, {"q": "University project"}).json()["total"] >= 2, "Request reason search")
+        self.verify_condition(admin.get(requests_url, {"q": "absent_" + suffix}).json()["total"] == 0, "Unrelated requests excluded")
+        self.verify_condition(admin.get("/api/admin/wallets/", {"q": fields["email"]}).json()["total"] == 1, "Wallet email search")
+        second_path = "admin/credit-requests/" + second.json()["request"]["id"] + "/review"
         review_path = "admin/credit-requests/" + request_id + "/review"
         decision = {"decision": "APPROVED", "reason": "Approved for learning"}
         self.verify_condition(post(review_path, decision).status_code == 403, "Customer cannot approve own request")
@@ -77,7 +85,9 @@ class Command(BaseCommand):
         wallet.refresh_from_db()
         self.verify_condition(wallet.credit_limit == 5000000, "Approval sets total limit")
         self.verify_condition(CreditLimitChange.objects.filter(wallet=wallet, changed_by=admin_user, old_limit=0, new_limit=5000000).count() == 1, "Approval produces one attributed audit record")
-        self.verify_condition(client.get("/api/credit-requests/").json()["items"][0]["status"] == "APPROVED", "Customer sees decision history")
+        self.verify_condition([r["status"] for r in client.get("/api/credit-requests/").json()["items"]] == ["PENDING", "APPROVED"], "Independent decisions")
+        self.verify_condition(post(second_path, decision, admin).status_code == 409, "Outdated request cannot lower the limit")
+        self.verify_condition(post(second_path, {"decision": "REJECTED", "reason": "Superseded"}, admin).status_code == 200, "Outdated request can be declined")
         response = post("credit-requests", {**credit, "requested_limit": "6000000", "idempotency_key": str(uuid4())})
         reject_path = "admin/credit-requests/" + response.json()["request"]["id"] + "/review"
         self.verify_condition(post(reject_path, {"decision": "REJECTED", "reason": "Not yet"}, admin).status_code == 200, "Administrator rejects a request")
@@ -168,3 +178,62 @@ class Command(BaseCommand):
         bookshop, _ = Merchant.objects.get_or_create(code="DEMO-BOOKS", defaults={"name": "Campus Bookshop"})
         post("purchases", {"amount": "1", "merchant_id": str(bookshop.pk), "idempotency_key": str(uuid4())})
         self.verify_condition(client.get("/api/transactions/", {"q": "کتاب"}).json()["total"] == 1, "Persian merchant search")
+        self.verify_condition(client.get("/api/transactions/", {"q": "كتاب فروشي"}).json()["total"] == 1, "Persian search ignores spacing and Arabic letter variants")
+        self.verify_condition(client.get("/api/transactions/", {"q": "۸۰۰,۰۰۰"}).json()["total"] == 1, "Formatted amount search")
+        self.verify_condition(client.get("/api/transactions/", {"q": "بازپرداخت"}).json()["total"] == 3, "Localized repayment search")
+
+        own = post("credit-requests", {**credit, "requested_limit": "7000000", "idempotency_key": str(uuid4())}).json()["request"]
+        update = "credit-requests/" + own["id"] + "/update"
+        edit = {"action": "edit", "requested_limit": "8000000", "reason": "Tuition", "revision": 0}
+        cancel = {"action": "cancel", "revision": 1}
+        self.verify_condition(post(update, edit, other).status_code == 404, "Only the requester can edit")
+        self.verify_condition(post(update, cancel, other).status_code == 404, "Only the requester can cancel")
+        self.verify_condition(post(update, {**edit, "requested_limit": "1"}).status_code == 400, "Edit must exceed current limit")
+        changed = post(update, edit).json()["request"]
+        self.verify_condition(changed["reason"] == "Tuition" and Decimal(changed["requested_limit"]) == 8000000 and changed["revision"] == 1, "Pending request updated")
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT requested_limit FROM dbo.credit_request_revision WHERE request_id=%s AND revision=0", [int(own["id"])])
+            self.verify_condition(cursor.fetchone()[0] == 7000000, "Original request preserved")
+        review = "admin/credit-requests/" + own["id"] + "/review"
+        self.verify_condition(post(review, decision, admin).status_code == 409, "Stale approval blocked")
+        self.verify_condition(post(update, edit).status_code == 409, "Stale edit blocked")
+        self.verify_condition(post(update, cancel).json()["request"]["status"] == "CANCELLED", "Owner cancels edited request")
+        self.verify_condition(post(update, {**edit, "revision": 1}).status_code == 409, "Cancelled request locked")
+        self.verify_condition(post(review, {**decision, "revision": 1}, admin).status_code == 409, "Cancelled request cannot be approved")
+        self.verify_condition(post("credit-requests/" + request_id + "/update", {"action": "cancel"}).status_code == 409, "Approved request locked")
+        self.verify_condition(admin.get(requests_url, {"status": "CANCELLED", "q": username}).json()["total"] == 1, "Cancelled request visible in history")
+        wallet.refresh_from_db()
+        self.verify_condition(wallet.credit_limit == 5500000, "Edits and cancellation leave credit unchanged")
+
+        # Exercise the real token and password code without sending external mail.
+        from django.core import mail
+        from django.core.cache import cache
+        from hashlib import sha256
+        with override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            recovery = Client(enforce_csrf_checks=True)
+            recovery.get("/api/session/")
+            email = fields["email"]
+            unknown = "missing" + email
+            missing = post("password-reset", {"email": unknown}, recovery)
+            self.verify_condition(not getattr(mail, "outbox", []), "Unknown email gets no reset link")
+            sent = post("password-reset", {"email": email}, recovery)
+            self.verify_condition(sent.status_code == missing.status_code == 200 and
+                                  sent.json() == missing.json() == {"ok": True}, "Uniform reset response")
+            post("password-reset", {"email": email}, recovery)
+            self.verify_condition(len(mail.outbox) == 1 and mail.outbox[0].to == [email], "One reset email to account owner")
+            uid, token = mail.outbox[0].body.strip().split("#reset/")[1].split("/")
+            new = "Changed-7!" + uuid4().hex
+            payload = {"uid": uid, "token": token, "password": new, "confirmation": new}
+            path = "password-reset/confirm"
+            self.verify_condition(post(path, {**payload, "token": token + "a"}, recovery).status_code == 400, "Invalid reset token rejected")
+            with override_settings(PASSWORD_RESET_TIMEOUT=-1):
+                self.verify_condition(post(path, payload, recovery).status_code == 400, "Expired reset rejected")
+            self.verify_condition(post(path, {**payload, "confirmation": "different"}, recovery).status_code == 400, "Password confirmation required")
+            self.verify_condition(post(path, {**payload, "password": "short", "confirmation": "short"}, recovery).status_code == 400, "Password policy enforced")
+            self.verify_condition(post(path, payload, recovery).status_code == 200, "Valid reset accepted")
+            self.verify_condition(post(path, payload, recovery).status_code == 400, "Reset link cannot be reused")
+            self.verify_condition(client.get("/api/wallet/").status_code == 401, "Existing session invalidated")
+            self.verify_condition(post("login", {"username": username, "password": password}, recovery).status_code == 401, "Old password rejected")
+            self.verify_condition(post("login", {"username": username, "password": new}, recovery).status_code == 200, "New password accepted")
+            for address in (email, unknown):
+                cache.delete("reset:" + sha256(address.casefold().encode()).hexdigest())

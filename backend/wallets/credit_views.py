@@ -41,3 +41,9 @@ def edit(request, wallet_id):
 @endpoint()
 def audit(request, wallet_id):
     return JsonResponse(services.audit_history(request.user, wallet_id, request.GET))
+
+
+@require_POST
+@endpoint()
+def update_request(request, request_id):
+    return JsonResponse({"request": services.update_request(request.user, request_id, body(request))})

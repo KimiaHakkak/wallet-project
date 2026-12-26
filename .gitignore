@@ -19,3 +19,47 @@ dist/
 
 test-results/
 playwright-report/
+
+# Local AI assistants, instructions and MCP settings
+AGENTS.md
+AGENTS.override.md
+.agent/
+.agents/
+.codex/
+.codex-*
+.codexignore
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.claude.json
+.cursor/
+.cursorrules
+.cursorignore
+.cursorindexingignore
+.github/copilot-instructions.md
+.github/instructions/*.instructions.md
+.github/agents/
+.github/prompts/
+.github/skills/
+.copilot/
+.windsurf/
+.windsurfrules
+.aider*
+.continue/
+.roo/
+.roorules*
+.clinerules*
+.cline/
+.gemini/
+GEMINI.md
+.opencode/
+opencode.json
+opencode.jsonc
+.mcp.json
+.vscode/mcp.json
+
+# Local build inputs for the standalone learning guide
+/docs/build-guide.cjs
+/docs/guide-style.css
+/docs/guide-interactions.js
+/docs/guide-visuals.html

@@ -1,6 +1,6 @@
 export const persian = {
+  "Search username, email or reason": "جست‌وجوی نام کاربری، ایمیل یا دلیل",
   "Credit Wallet": "کیف پول اعتباری",
-  "UNIVERSITY DEMO": "نسخه دانشگاهی",
   "Help": "راهنما",
   "Switch to Persian": "تغییر زبان به فارسی",
   "Switch to English": "Switch to English",
@@ -155,3 +155,34 @@ export const persian = {
 }
 
 Object.assign(persian, {"Request credit": "درخواست اعتبار", "Request your desired total limit, not an additional amount. An administrator will review it.": "سقف کل اعتبار موردنظر را درخواست کنید، نه مبلغ افزایش را. مدیر درخواست شما را بررسی می‌کند.", "Requested total limit (rials)": "سقف کل درخواستی (ریال)", "Reason": "دلیل", "Submit credit request": "ارسال درخواست اعتبار", "Credit request submitted for review.": "درخواست اعتبار برای بررسی ارسال شد.", "Your requests": "درخواست‌های شما", "No credit requests yet.": "هنوز درخواست اعتباری ندارید.", "Loading…": "در حال بارگذاری…", "Refresh": "تازه‌سازی", "PENDING": "در انتظار بررسی", "APPROVED": "تأییدشده", "REJECTED": "ردشده", "Approve request": "تأیید درخواست", "Reject request": "رد درخواست", "Change credit limit": "تغییر سقف اعتبار", "Freeze wallet": "مسدود کردن کیف پول", "Unfreeze wallet": "رفع مسدودی کیف پول", "New total limit (rials)": "سقف کل جدید (ریال)", "Decision reason": "دلیل تصمیم", "Confirm decision": "ثبت تصمیم", "Audit history": "سوابق تغییرات", "History type": "نوع سوابق", "Credit limits": "سقف‌های اعتبار", "Wallet status": "وضعیت کیف پول", "No changes yet.": "هنوز تغییری ثبت نشده است.", "Admin dashboard": "پنل مدیریت", "Review credit requests and manage wallets. Every change requires a reason.": "درخواست‌های اعتبار را بررسی و کیف پول‌ها را مدیریت کنید. هر تغییر به دلیل نیاز دارد.", "Credit requests": "درخواست‌های اعتبار", "Users and wallets": "کاربران و کیف پول‌ها", "Request status": "وضعیت درخواست", "All requests": "همه درخواست‌ها", "Search username or email": "جست‌وجوی نام کاربری یا ایمیل", "No results.": "نتیجه‌ای یافت نشد.", "My wallet": "کیف پول من", "CREDIT STARTS WITH A REQUEST": "اعتبار با درخواست شما آغاز می‌شود", "Request → Review → Spend": "درخواست ← بررسی ← خرید", "Create your account, then request a credit limit for administrator approval.": "حساب بسازید و سپس سقف اعتبار موردنظر را برای تأیید مدیر درخواست کنید.", "Your approved spending limit": "سقف اعتبار تأییدشده شما", "Create an account with zero credit, request your desired total limit, and wait for administrator approval. Use Refresh to see the decision.": "حساب شما با اعتبار صفر ساخته می‌شود. سقف کل موردنظر را درخواست کنید و منتظر تأیید مدیر بمانید. برای دیدن نتیجه از تازه‌سازی استفاده کنید.", "Administrator access is required.": "دسترسی مدیر لازم است.", "Enter a reason (up to 500 characters).": "دلیل را وارد کنید (حداکثر ۵۰۰ نویسه).", "Request a total limit greater than your current limit.": "سقف کل درخواستی باید بیشتر از سقف فعلی باشد.", "You already have a pending credit request.": "شما یک درخواست در انتظار بررسی دارید.", "Invalid request status.": "وضعیت درخواست نامعتبر است.", "Wallet not found.": "کیف پول یافت نشد.", "The credit limit cannot be lower than outstanding debt.": "سقف اعتبار نمی‌تواند کمتر از بدهی فعلی باشد.", "Choose approve or reject.": "تأیید یا رد را انتخاب کنید.", "Credit request not found.": "درخواست اعتبار یافت نشد.", "This request has already been reviewed.": "این درخواست قبلاً بررسی شده است.", "The current limit has changed. Reject this outdated request.": "سقف فعلی تغییر کرده است. این درخواست قدیمی را رد کنید.", "Enter a non-negative whole credit limit.": "سقف اعتبار را به‌صورت عدد صحیح صفر یا مثبت وارد کنید.", "Refresh the wallet before changing its limit.": "پیش از تغییر سقف، کیف پول را تازه‌سازی کنید.", "The wallet changed. Refresh and try again.": "کیف پول تغییر کرده است. تازه‌سازی و دوباره تلاش کنید.", "Choose active or frozen.": "وضعیت فعال یا مسدود را انتخاب کنید.", "Choose a valid wallet action.": "عملیات معتبر کیف پول را انتخاب کنید."})
+
+Object.assign(persian, {
+  "Forgot password?": "رمز عبور را فراموش کرده‌اید؟",
+  "Check your email": "ایمیل خود را بررسی کنید",
+  "Choose a new password": "انتخاب رمز عبور جدید",
+  "Reset your password": "بازیابی رمز عبور",
+  "If an active account uses this email, a reset link will be sent. It expires in 30 minutes.": "اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک بازیابی برای شما ارسال می‌شود. اعتبار لینک ۳۰ دقیقه است.",
+  "Enter the email address you used to register.": "ایمیلی را که هنگام ثبت‌نام استفاده کردید وارد کنید.",
+  "New password": "رمز عبور جدید",
+  "Confirm new password": "تکرار رمز عبور جدید",
+  "Save new password": "ذخیره رمز عبور جدید",
+  "Send reset link": "ارسال لینک بازیابی",
+  "Request another link": "درخواست لینک جدید",
+  "Back to sign in": "بازگشت به ورود",
+  "Passwords do not match.": "رمزهای عبور یکسان نیستند.",
+  "This reset link is invalid or expired. Request a new one.": "لینک بازیابی نامعتبر یا منقضی شده است. لینک جدیدی درخواست کنید.",
+  "Password updated. Sign in with your new password.": "رمز عبور تغییر کرد. با رمز جدید وارد شوید."
+})
+
+Object.assign(persian, {
+  "Edit request": "ویرایش درخواست",
+  "Cancel request": "لغو درخواست",
+  "Cancel request?": "درخواست لغو شود؟",
+  "Confirm cancellation": "تأیید لغو",
+  "Keep request": "حفظ درخواست",
+  "Save changes": "ذخیره تغییرات",
+  "CANCELLED": "لغوشده",
+  "This request will stay in your history and cannot be reopened.": "این درخواست در سوابق شما باقی می‌ماند و قابل بازگشایی نیست.",
+  "This request changed. Refresh and try again.": "درخواست تغییر کرده است. صفحه را تازه‌سازی و دوباره تلاش کنید.",
+  "This request is no longer pending.": "این درخواست دیگر در انتظار بررسی نیست."
+})

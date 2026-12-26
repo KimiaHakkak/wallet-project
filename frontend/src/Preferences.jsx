@@ -7,7 +7,11 @@ function preference(key, fallback) {
   try { return localStorage.getItem(key) || fallback } catch { return fallback }
 }
 export function Preferences({ children }) {
-  const [language, setLanguage] = useState(() => preference('wallet-language', 'en') === 'fa' ? 'fa' : 'en')
+  const [language, updateLanguage] = useState(() => preference('wallet-language-choice', 'fa') === 'en' ? 'en' : 'fa')
+  function setLanguage(next) {
+    updateLanguage(next)
+    try { localStorage.setItem('wallet-language-choice', next) } catch { /* Storage can be disabled. */ }
+  }
   const [theme, setTheme] = useState(() => {
     const saved = preference('wallet-theme', '')
     return ['dark', 'light'].includes(saved) ? saved : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -15,7 +19,7 @@ export function Preferences({ children }) {
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr'
-    try { localStorage.setItem('wallet-language', language) } catch { /* Storage can be disabled. */ }
+    document.title = language === 'fa' ? persian['Credit Wallet'] : 'Credit Wallet'
   }, [language])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -32,7 +36,7 @@ export function Preferences({ children }) {
     return translated.length && translated.every(Boolean) ? translated.join(' ') : 'اطلاعات واردشده معتبر نیست یا درخواست انجام نشد. ورودی‌ها را بررسی و دوباره تلاش کنید.'
   }
   const locale = language === 'fa' ? 'fa-IR' : 'en-US'
-  const money = (value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value))
+  const money = (value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(String(value).split('.')[0])
   const date = (value) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
   return <Context.Provider value={{ language, setLanguage, theme, setTheme, t, errorText, money, date }}>{children}</Context.Provider>
 }

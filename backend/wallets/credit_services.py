@@ -24,7 +24,7 @@ def reason_text(payload):
 
 def serialize_request(item):
     return {"id": str(item.pk), "wallet_id": str(item.wallet_id),
-            "username": item.wallet.user.username, "requested_limit": str(item.requested_limit),
+            "username": item.wallet.user.username, "requested_limit": str(item.requested_limit), "revision": item.revision,
             "reason": item.reason, "status": item.status, "created_at": item.created_at.isoformat(),
             "decision_reason": item.decision_reason,
             "reviewed_by": item.reviewed_by.username if item.reviewed_by_id else None,
@@ -63,18 +63,64 @@ def submit_request(user, payload):
         raise WalletError("This wallet does not allow that action.", 409)
     if amount <= wallet.credit_limit:
         raise WalletError("Request a total limit greater than your current limit.")
-    if CreditRequest.objects.filter(wallet=wallet, status="PENDING").exists():
-        raise WalletError("You already have a pending credit request.", 409)
     item = CreditRequest.objects.create(wallet=wallet, requested_limit=amount, reason=reason, idempotency_key=key)
     return serialize_request(item), True
+
+
+def check_revision(item, payload):
+    if payload.get("revision", 0) != item.revision:
+        raise WalletError("This request changed. Refresh and try again.", 409)
+
+
+@transaction.atomic
+def update_request(user, request_id, payload):
+    wallet = lock_wallet(user)
+    if not 0 < request_id < 2**63:
+        raise WalletError("Credit request not found.", 404)
+    item = CreditRequest.objects.filter(wallet=wallet, pk=request_id).first()
+    if not item:
+        raise WalletError("Credit request not found.", 404)
+    if item.status != "PENDING":
+        raise WalletError("This request is no longer pending.", 409)
+    check_revision(item, payload)
+    action = payload.get("action")
+    if action == "cancel":
+        item.status = "CANCELLED"
+        item.save(update_fields=["status"])
+    elif action == "edit":
+        if wallet.status != "ACTIVE":
+            raise WalletError("This wallet does not allow that action.", 409)
+        amount = parse_amount(payload.get("requested_limit"))
+        reason = reason_text(payload)
+        if amount <= wallet.credit_limit:
+            raise WalletError("Request a total limit greater than your current limit.")
+        if (amount, reason) != (item.requested_limit, item.reason):
+            item.requested_limit, item.reason = amount, reason
+            item.revision += 1
+            item.save(update_fields=["requested_limit", "reason", "revision"])
+    else:
+        raise WalletError("Choose a valid wallet action.")
+    return serialize_request(item)
+
+
+def search_term(params):
+    query = params.get("q", "").strip()
+    if len(query) > 100:
+        raise WalletError("Invalid search or page.")
+    return query
 
 
 def admin_requests(user, params):
     staff_only(user)
     status = params.get("status", "PENDING")
-    if status not in ("PENDING", "APPROVED", "REJECTED", ""):
+    if status not in ("PENDING", "APPROVED", "REJECTED", "CANCELLED", ""):
         raise WalletError("Invalid request status.")
     entries = CreditRequest.objects.select_related("wallet__user", "reviewed_by")
+    query = search_term(params)
+    if query:
+        entries = entries.filter(
+            Q(wallet__user__username__icontains=query) | Q(wallet__user__email__icontains=query)
+            | Q(reason__icontains=query) | Q(decision_reason__icontains=query))
     if status:
         entries = entries.filter(status=status)
     return page_of(entries.order_by("-id"), params, serialize_request)
@@ -82,9 +128,7 @@ def admin_requests(user, params):
 
 def admin_wallets(user, params):
     staff_only(user)
-    query = params.get("q", "").strip()
-    if len(query) > 100:
-        raise WalletError("Invalid search or page.")
+    query = search_term(params)
     entries = Wallet.objects.select_related("user").filter(
         Q(user__username__icontains=query) | Q(user__email__icontains=query)).order_by("id")
     def serialize(wallet):
@@ -128,6 +172,9 @@ def review_request(user, request_id, payload):
         raise WalletError("Credit request not found.", 404)
     wallet = target_wallet(item.wallet_id)
     item.refresh_from_db()
+    check_revision(item, payload)
+    if item.status == "CANCELLED":
+        raise WalletError("This request is no longer pending.", 409)
     if item.status != "PENDING":
         if item.status == decision and item.decision_reason == reason and item.reviewed_by_id == user.pk:
             return serialize_request(item)

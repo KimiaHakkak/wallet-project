@@ -1,4 +1,5 @@
 """Local university demo settings. SQL Server remains the source of truth."""
+import json
 import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
@@ -57,3 +58,21 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# The reset email must point to the React app, independent of the request Host.
+WALLET_ORIGIN = os.getenv("WALLET_ORIGIN", "http://127.0.0.1:5173").rstrip("/")
+PASSWORD_RESET_TIMEOUT = 30 * 60
+# Local Gmail configuration lives outside the repository. Explicit SMTP settings take precedence.
+WALLET_MAIL_FILE = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CreditWallet" / "gmail.json"
+gmail = {}
+if DEMO_MODE and not os.getenv("EMAIL_HOST") and WALLET_MAIL_FILE.is_file():
+    gmail = json.loads(WALLET_MAIL_FILE.read_text(encoding="utf-8"))
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com" if gmail.get("password") else "")
+EMAIL_BACKEND = ("django.core.mail.backends.console.EmailBackend" if DEMO_MODE and not EMAIL_HOST
+                 else "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", gmail.get("sender", ""))
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", gmail.get("password", ""))
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "wallet@localhost")
+EMAIL_TIMEOUT = 10

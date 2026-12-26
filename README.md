@@ -25,6 +25,7 @@ Backend:
 
 ```powershell
 cd backend
+$env:DB_HOST = "localhost"  # Use the server name shown in SSMS, e.g. .\SQLEXPRESS
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
@@ -46,6 +47,7 @@ For a new empty installation, run database/001_initial_schema.sql in SSMS first.
 
 ```powershell
 cd backend
+$env:DB_HOST = "localhost"  # Use the server name shown in SSMS, e.g. .\SQLEXPRESS
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -c "import secrets; from pathlib import Path; p=Path('.django-secret'); p.exists() or p.write_text(secrets.token_urlsafe(64))"
@@ -57,8 +59,8 @@ npm ci
 
 The six original application tables are **SQL-owned**. Their Django models use managed=False;
 the initial wallets migration records model state and does not create, alter, or replace those tables.
-Normal migrate creates Django's framework/session tables and the two new workflow tables (credit_request and wallet_status_change). Do not use --fake-initial.
-Workflow migrations also install SQL Server checks, a unique pending-request index, and history-protection triggers.
+Normal migrate creates Django's framework/session tables and three workflow tables (credit_request, credit_request_revision and wallet_status_change). Do not use --fake-initial.
+Workflow migrations also install SQL Server checks, a pending-request index, and history-protection triggers.
 
 ## Configuration
 
@@ -73,7 +75,7 @@ Turn demo mode off with WALLET_DEMO_MODE=0 to disable self-service demo registra
 Environment variables are read from the process; .env files are not automatically loaded.
 
 Credit is now administrator-approved; existing wallet limits remain unchanged.
-The app still has no permission-management UI, rate limiting, password recovery, or live payment processing.
+The app still has no permission-management UI, login rate limiting, or live payment processing.
 
 ## Enable administrator access
 
@@ -86,6 +88,12 @@ Register your chosen account in the app, then run from the project folder:
 Replace YOUR_USERNAME with that account's username, then refresh the browser and open Admin dashboard.
 Use a separate customer account to demonstrate requesting and approving credit.
 See [Credit workflow and backend explanation](docs/ADMIN_AND_CREDIT_WORKFLOW.md) for the new tables, API, business rules, and walkthrough.
+
+## Forgot password
+
+Choose Forgot password on the login card and enter the registered email. Local demo mode prints the message in the Django terminal when EMAIL_HOST is unset. Copy the full link, including the #reset fragment, into your browser. The link expires after 30 minutes and stops working after a successful reset. Sign in again with the new password. Reloading the reset form clears the token, so reopen the email link if needed.
+
+For real delivery set EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL in the Django process environment and restart Django. SMTP uses STARTTLS and EMAIL_PORT defaults to 587. WALLET_ORIGIN defaults to http://127.0.0.1:5173 and must point to the frontend. Repeated requests for an address are suppressed for 60 seconds per Django process. The terminal inbox is for local development only.
 
 ## Verify
 
@@ -138,3 +146,11 @@ Browser checks use installed Microsoft Edge (headless) and run at desktop and mo
 ## Learn the backend
 
 See [Understanding your backend: a guide for a JavaScript developer](docs/BACKEND_GUIDE_FOR_JS_DEVELOPERS.md) for Python basics, the file map, request walkthroughs, database rules, and practice exercises.
+
+### Visual backend guide
+
+Open [the standalone HTML learning guide](docs/BACKEND_GUIDE.html) in your browser. It includes the complete explanation, visual data maps, a purchase walkthrough, a credit calculator, searchable chapters, and print support. No servers or internet connection are needed. The original Markdown remains available.
+
+## Local Gmail setup on Windows
+
+The sender address is configured in %LOCALAPPDATA%/CreditWallet/gmail.json outside the repository. For a fresh install create this file with {"sender":"your-address@gmail.com"}. From backend run .\.venv\Scripts\python.exe manage.py setup_gmail and enter the Google app password in the hidden prompt. The command sends a test to the same account and saves the app password in that local JSON file only after Gmail accepts the message. Keep the file private. Restart Django. Use setup_gmail --test-only to repeat the test. Until credentials are configured, demo messages appear in the terminal. EMAIL_HOST overrides local configuration.

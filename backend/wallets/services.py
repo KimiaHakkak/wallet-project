@@ -166,8 +166,20 @@ def transaction_history(user, params):
     if query:
         # Localized names of the three demo fixtures remain searchable in Persian.
         aliases = {"DEMO-BOOKS": "کتاب‌فروشی دانشگاه", "DEMO-CAFE": "کافه دانشگاه", "DEMO-TECH": "فروشگاه فناوری"}
-        codes = [code for code, label in aliases.items() if query in label]
-        entries = entries.filter(Q(merchant__name__icontains=query) | Q(merchant__code__in=codes))
+        # Match the Persian names shown by React even with Arabic keyboard variants.
+        def normalized(value):
+            return re.sub(r"[\s\u200c\u200d]", "", value.translate(str.maketrans("كي", "کی"))).casefold()
+
+        needle = normalized(query)
+        codes = [code for code, label in aliases.items() if needle and needle in normalized(label)]
+        labels = {"PURCHASE": "خرید", "REPAYMENT": "بازپرداخت آزمایشی", "REFUND": "بازگشت وجه"}
+        kinds = [key for key, label in labels.items()
+                 if needle and (needle in normalized(label) or needle in key.casefold())]
+        matches = Q(merchant__name__icontains=query) | Q(merchant__code__in=codes) | Q(type__in=kinds)
+        digits = re.sub(r"[,٬]", "", query)
+        if re.fullmatch(r"\d{1,17}", digits):
+            matches |= Q(amount=Decimal(digits))
+        entries = entries.filter(matches)
     total = entries.count()
     pages = max(1, (total + 19) // 20)
     page = min(int(raw_page), pages)
