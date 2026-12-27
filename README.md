@@ -17,6 +17,16 @@ A small working credit wallet using SQL Server, Django, and React/JavaScript.
 All amounts are whole **Iranian rials**, not toman. This is a local educational demo.
 Real payment gateways and production deployment are later milestones.
 
+## Account statement
+
+Users can chart their own daily purchases, repayments and refunds in IRR. Active staff can also select another wallet from the account dropdown. Dates use Tehran time and include both endpoints (1–366 days). Days without activity appear as zero.
+
+Existing installations should run the backend migration command below before restarting Django. Migration 0006 installs dbo.WalletStatement. Fresh installations also include it in database/001_initial_schema.sql.
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\manage.py migrate
+```
+
 ## Start the app
 
 Run these commands in two PowerShell terminals, starting in this project folder.

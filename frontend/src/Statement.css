@@ -1,0 +1,101 @@
+.statement .panel { padding:clamp(14px,3vw,32px); min-height:610px }
+.statement form,.statement-day,.statement-values { display:flex; flex-wrap:wrap; gap:16px; align-items:end }
+.statement-field { display:grid; gap:6px; flex:1 1 155px; min-width:0 }
+
+.statement .primary { min-height:46px; justify-content:center }
+.statement .muted { margin:16px 0 }
+.statement .purchases { --ink:#118563 }
+.statement .repayments { --ink:#5684df }
+.statement .refunds { --ink:#d98a34 }
+.statement-values>div { flex:1 1 145px; display:grid; gap:6px; border-radius:16px; background:var(--soft); padding:14px; overflow-wrap:anywhere }
+.statement-values span::before,.statement-day span::before { content:''; display:inline-block; width:10px; height:10px; background:var(--ink); margin-inline-end:7px; border-radius:50% }
+.statement-graph { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; margin:24px 6px; font-size:12px }
+.statement-scale,.statement-dates { display:flex; justify-content:space-between }
+.statement-scale { flex-direction:column; line-height:20px; text-align:right; max-width:27vw; overflow-wrap:anywhere }
+.statement-dates { grid-column:2; flex-wrap:wrap; gap:4px }
+.statement-plot { height:260px; position:relative; cursor:crosshair; touch-action:pan-y }
+.statement-plot svg { width:100%; height:100%; display:block }
+.statement-plot i { position:absolute; width:11px; height:11px; border-radius:50%; transform:translate(-50%,-50%); background:var(--ink); pointer-events:none }
+.statement-day { font-size:14px; gap:8px 22px; align-items:center }
+.statement input[type=range] { width:100%; accent-color:var(--button); padding:0; margin-top:12px; cursor:pointer }
+@media(max-width:1050px) {
+  .topbar:has(.workspace-nav) { padding-block:10px }
+  .workspace-nav { order:1; flex-basis:100% }
+  .workspace-nav .secondary { flex:1; padding-inline:4px; white-space:normal }
+}
+@media(max-width:540px) {
+  .statement form { gap:8px }
+  .statement-field { flex-basis:125px }
+  .statement .primary { width:100% }
+  .statement-values { gap:6px }
+  .statement-values>div { display:flex; justify-content:space-between; flex-basis:100%; padding:10px; font-size:13px }
+  .statement-day { display:grid }
+  .workspace-nav .secondary { font-size:11px }
+}
+
+.statement input[type=range],
+.statement input[type=range]:is(:focus,:focus-visible,:active) {
+  outline:none; border:0; box-shadow:none; background:transparent; -webkit-tap-highlight-color:transparent;
+}
+.date-trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:4px;
+  min-height:46px; padding:8px 12px; border:1px solid var(--line); border-radius:15px;
+  font:inherit; font-size:14px; color:var(--text); background:var(--surface);
+}
+.date-trigger svg { flex:none }
+.statement-calendar {
+  position:fixed; inset:auto; margin:0; padding:0; border:none; width:min(336px,100vw - 16px);
+  max-width:none; max-height:calc(100dvh - 16px); border-radius:20px; color:#1b2939;
+  background:linear-gradient(155deg,#f1faf7,#e6f5f1); box-shadow:0 12px 40px #133e3626;
+  --mint:#d4efe6; --ring:#00795d; --holiday:#99291e; --weekday:#697974;
+}
+.statement-calendar::backdrop { background:transparent }
+[data-theme=dark] .statement-calendar {
+  background:#172e29; color:#effaf7; --mint:#254e43; --ring:#6adbb6; --holiday:#ffa89e; --weekday:#b2c9c1;
+}
+.calendar-body { padding:8px 12px 14px }
+.calendar-head { display:flex; justify-content:space-between; align-items:center; text-align:center }
+.statement-calendar button {
+  display:grid; place-items:center; background:transparent; color:inherit; font:inherit;
+  font-size:14px; border:2px solid transparent; border-radius:13px; padding:0;
+}
+.statement-calendar .calendar-head button { width:50px; height:50px; border-radius:50%; background:var(--mint); flex:none }
+.calendar-head i { width:11px; height:11px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(135deg) }
+.calendar-head button:last-child i { transform:rotate(-45deg) }
+[dir=rtl] .calendar-head i { transform:rotate(-45deg) }
+[dir=rtl] .calendar-head button:last-child i { transform:rotate(135deg) }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); row-gap:clamp(4px,1.7vh,14px); margin-top:12px; text-align:center }
+.calendar-grid span { color:var(--weekday); font-weight:600; font-size:14px; line-height:28px }
+.calendar-grid .friday { color:var(--holiday) }
+.calendar-grid button { aspect-ratio:1; width:100% }
+.calendar-grid button:hover,.calendar-grid button[aria-pressed=true] { background:var(--mint) }
+.calendar-grid button[aria-pressed=true] { border-color:var(--ring); font-weight:700 }
+.statement-calendar button:focus-visible { outline:2px dashed var(--ring); outline-offset:1px }
+@media(max-width:540px) { .date-trigger { padding-inline:7px; font-size:12px } }
+
+.statement-calendar button[aria-pressed=true]:focus-visible { outline:none }
+.calendar-head strong { white-space:pre-wrap }
+.statement-field select { min-width:0; width:100%; min-height:46px; text-overflow:ellipsis }
+
+@media (min-width: 821px) {
+  .statement > .page-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
+  #root:has(.page.statement) { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh }
+  .page.statement, .statement .panel { display:flex; flex-direction:column; flex:1 0 auto }
+  .page.statement { padding-block:clamp(10px, 2vh, 24px); margin-block:0 }
+  .statement .panel { min-height:0; padding-block:clamp(12px, 2vh, 32px) }
+  .statement .muted { margin-block:8px }
+  .statement-graph { margin-block:14px; flex:1 0 auto; grid-template-rows:1fr auto }
+  .statement-plot { height:auto; min-height:140px }
+  .statement-plot svg { position:absolute; inset:0 }
+}
+@media (min-width:821px) and (max-height:620px) {
+  .page.statement { padding-block:5px }
+  .statement .panel { padding-block:8px }
+  .statement .muted, .statement-graph { margin-block:3px }
+  .statement-values>div { display:flex; justify-content:space-between; padding:6px 12px; font-size:13px }
+  .statement input[type=range] { margin-top:3px }
+  .statement-plot { min-height:100px }
+  .statement-graph { row-gap:2px }
+  .statement .primary, .statement .date-trigger, .statement-field select { min-height:36px; padding-block:5px }
+  .statement-day { font-size:12px }
+}

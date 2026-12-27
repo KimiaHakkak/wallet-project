@@ -19,5 +19,6 @@ urlpatterns = [
     path("purchases/", views.purchase),
     path("repayments/", views.repay),
     path("refunds/", views.refund),
+    path("statement/", views.statement),
     path("transactions/", views.history),
 ]

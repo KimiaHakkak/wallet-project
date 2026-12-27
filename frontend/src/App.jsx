@@ -11,6 +11,7 @@ import History from './History'
 import { CreditRequests, AdminDashboard } from './Credit'
 import './App.css'
 import './layout.css'
+import Statement from './Statement'
 
 function Auth({ onLogin, onForgot, updated }) {
   const { t } = useLocale()
@@ -148,7 +149,7 @@ function Application() {
   const [help, setHelp] = useState(false)
   const [intro, setIntro] = useState(false)
   function signedIn(result) {
-    setAdmin(false)
+    setSection('wallet')
     setUpdated(false)
     setIntro(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     setSession(result)
@@ -158,12 +159,12 @@ function Application() {
     const timeout = setTimeout(() => setIntro(false), 1250)
     return () => clearTimeout(timeout)
   }, [intro])
-  const [admin, setAdmin] = useState(false)
+  const [section, setSection] = useState('wallet')
   function finishReset(next) {
     setSession(next)
     setUpdated(true)
     setRecovery(null)
-    setAdmin(false)
+    setSection('wallet')
   }
   const initialize = useCallback(async () => {
     try { setSession(await api('session')); setError('') } catch (err) { setError(err.message) }
@@ -189,7 +190,11 @@ function Application() {
     </div>}
     <header className="topbar">
     <a className="brand" href="/" aria-label={t('Credit Wallet')}><span className="brand-mark">W</span><span>{t('Credit Wallet')}</span></a>
-    {session?.user?.is_staff && <nav className="workspace-nav" aria-label={t('Admin dashboard')}><button className="secondary" aria-pressed={!admin} onClick={() => setAdmin(false)}>{t('My wallet')}</button><button className="secondary" aria-pressed={admin} onClick={() => setAdmin(true)}>{t('Admin dashboard')}</button></nav>}
+    {session?.user && !recovery && <nav className="workspace-nav" aria-label={t('Credit Wallet')}>
+      <button className="secondary" aria-pressed={section === 'wallet'} onClick={() => setSection('wallet')}>{t('My wallet')}</button>
+      {session.user.is_staff && <button className="secondary" aria-pressed={section === 'admin'} onClick={() => setSection('admin')}>{t('Admin dashboard')}</button>}
+      <button className="secondary" aria-pressed={section === 'statement'} onClick={() => setSection('statement')}>{t('Account statement')}</button>
+    </nav>}
     <div className="header-right">
       <button className="icon-button language-button" aria-label={language === 'en' ? 'Switch to Persian' : 'Switch to English'} title={language === 'en' ? 'فارسی' : 'English'} onClick={() => setLanguage(language === 'en' ? 'fa' : 'en')}>{language === 'en' ? 'فا' : 'EN'}</button>
       <button className="icon-button" aria-label={t(theme === 'light' ? 'Use dark theme' : 'Use light theme')} title={t(theme === 'light' ? 'Use dark theme' : 'Use light theme')} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}><span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span></button>
@@ -199,7 +204,7 @@ function Application() {
   </header>
 
     {help && <Help onClose={() => setHelp(false)} />}
-    {!session ? <main className="page">{error ? <button className="secondary" onClick={initialize}>{t('Retry connection')}</button> : <p role="status">{t('Connecting to your wallet…')}</p>}</main> : !session.demo ? <main className="page"><h1>{t('Demo is disabled')}</h1><p>{t('This first version requires local demo mode.')}</p></main> : recovery ? <Recovery key={recovery === true ? "request" : "confirm"} link={recovery === true ? null : recovery} onExit={() => setRecovery(null)} onReset={finishReset} /> : session.user?.is_staff && admin ? <AdminDashboard /> : session.user ? <Wallet key={session.user.username} user={session.user} onLogout={initialize} /> : <Auth onLogin={signedIn} updated={updated} onForgot={() => setRecovery(true)} />}
+    {!session ? <main className="page">{error ? <button className="secondary" onClick={initialize}>{t('Retry connection')}</button> : <p role="status">{t('Connecting to your wallet…')}</p>}</main> : !session.demo ? <main className="page"><h1>{t('Demo is disabled')}</h1><p>{t('This first version requires local demo mode.')}</p></main> : recovery ? <Recovery key={recovery === true ? "request" : "confirm"} link={recovery === true ? null : recovery} onExit={() => setRecovery(null)} onReset={finishReset} /> : session.user && section === 'statement' ? <Statement key={session.user.username} user={session.user} /> : session.user?.is_staff && section === 'admin' ? <AdminDashboard /> : session.user ? <Wallet key={session.user.username} user={session.user} onLogout={initialize} /> : <Auth onLogin={signedIn} updated={updated} onForgot={() => setRecovery(true)} />}
   </>
 }
 export default function App() { return <Preferences><SnackbarProvider><Application /></SnackbarProvider></Preferences> }

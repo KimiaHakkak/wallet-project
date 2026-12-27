@@ -14,3 +14,9 @@ export function useError() {
   }, [showError])
   return [error, setError]
 }
+
+export function statementDate(language, options) {
+  return new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR-u-ca-persian' : 'en-GB-u-ca-gregory', {
+    timeZone: 'UTC', ...options,
+  })
+}

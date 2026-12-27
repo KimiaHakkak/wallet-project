@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import date
 from functools import wraps
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
@@ -7,11 +8,12 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import connection, IntegrityError, OperationalError, transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
-from .models import User
+from .models import User, Wallet
+from .credit_services import staff_only
 from .services import WalletError, create_demo_wallet, dashboard, post_transaction, serialize_entry, refund_purchase, transaction_history
 
 logger = logging.getLogger(__name__)
@@ -142,3 +144,43 @@ def refund(request):
 @endpoint()
 def history(request):
     return JsonResponse(transaction_history(request.user, request.GET))
+
+@require_GET
+@endpoint()
+def statement(request):
+    try:
+        start = date.fromisoformat(request.GET.get("start", ""))
+        end = date.fromisoformat(request.GET.get("end", ""))
+    except ValueError:
+        raise WalletError("Choose a valid date range.")
+    if not date(1900, 1, 1) <= start <= end < date.max or (end - start).days > 365:
+        raise WalletError("Choose a date range of 1 to 366 days.")
+
+    owner_id = request.user.pk
+    target = request.GET.get("user_id")
+    if target is not None:
+        staff_only(request.user)
+        if not (target.isascii() and target.isdigit() and len(target) <= 19
+                and 0 < int(target) < 2**63):
+            raise WalletError("Invalid user.")
+        owner_id = int(target)
+        if not Wallet.objects.filter(user_id=owner_id).exists():
+            raise WalletError("Wallet not found.", 404)
+
+    with connection.cursor() as cursor:
+        cursor.execute("EXEC dbo.WalletStatement %s, %s, %s", [owner_id, start, end])
+        days = [
+            {"date": day.isoformat(), "purchases": str(spent),
+             "repayments": str(paid), "refunds": str(refunded)}
+            for day, spent, paid, refunded in cursor.fetchall()
+        ]
+    data = {"days": days}
+    if request.user.is_active and request.user.is_staff:
+        accounts = Wallet.objects.exclude(user_id=request.user.pk).order_by("user__username")
+        data["accounts"] = [
+            {"id": str(pk), "username": name}
+            for pk, name in accounts.values_list("user_id", "user__username")
+        ]
+    response = JsonResponse(data)
+    response["Cache-Control"] = "private, no-store"
+    return response
